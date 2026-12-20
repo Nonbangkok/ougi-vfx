@@ -1,0 +1,145 @@
+# Ougi VFX
+
+Gacha-game ultimate effects for the web. *Ougi* (奥義) is a fighter's secret finishing move.
+
+**18 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
+
+Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a fire tornado or a giant sword hits its target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
+
+Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, a seven-level bloom, screen-space shockwave distortion and chromatic aberration. The canvas uses `mix-blend-mode: screen`, so it only ever adds light, never blocks clicks, and hides itself whenever nothing is playing. No dependencies, no build step, MIT licensed.
+
+```html
+<script type="module" src="ougi-vfx/ougi.js"></script>
+
+<ougi-ult skill="meteor" target="#boss">Hold · Meteor</ougi-ult>
+<ougi-summon value="0.4" pattern="clockwork" color="frost">40%</ougi-summon>
+<ougi-morph shapes="text:Hello, phoenix, blackhole, butterfly" interval="4500"></ougi-morph>
+```
+
+## Skills
+
+| skill | default colour | what happens |
+|---|---|---|
+| `beam` | cyan | A charged energy beam tears across the screen into the target. *Ranged.* |
+| `nova` | gold | Light gathers to a point, then detonates as a shockwave dome. |
+| `pillars` | gold | A magic circle opens on the floor and raises a ring of light pillars. |
+| `storm` | cyan | Fifteen branching lightning strikes around the target. |
+| `meteor` | ember | Five burning rocks rain down, the last one huge. |
+| `glacier` | frost | Rings of ice spikes burst out of the floor and shatter. |
+| `slash` | crimson | A flurry of crescent slashes, then a final X. |
+| `singularity` | violet | An accretion disk pulls the screen in, then bursts. |
+| `sakura` | rose | A vortex of petals closes in and blows apart. |
+| `dragon` | jade | A serpent of light loops up from the caster and dives into the target. *Ranged.* |
+| `arrows` | holy | A sky circle opens and rains seventy arrows of light. |
+| `sword` | holy | A giant blade of light drops from the sky and cracks the floor. |
+| `barrier` | cyan | A hexagon dome snaps up around the target, then shatters. |
+| `heal` | jade | A soft circle, rising spirals and floating crosses. |
+| `inferno` | ember | A fire tornado spins up on the target. |
+| `starfall` | violet | Twenty shooting stars arc down around the target. |
+| `missiles` | cyan | A fan of fourteen homing orbs. *Ranged.* |
+| `orb` | gold | A giant sphere gathers in the sky, then falls. |
+
+Ranged skills fly from the caster to the target; the rest go off on the target.
+
+**Colours:** `cyan` `gold` `violet` `crimson` `jade` `rose` `ember` `frost` `holy`, or any `#hex`.
+
+## Elements
+
+### `<ougi-ult>`
+
+A button you hold to charge. Release when the bar is full to cast; release early and it fizzles. Space and Enter work too.
+
+| attribute | default | |
+|---|---|---|
+| `skill` | `beam` | any skill above |
+| `target` | — | CSS selector for what it hits. Without one, ranged skills fire across the screen and the others go off on the button. |
+| `color` | per skill | a preset or `#hex` |
+| `charge` | `900` | ms to fully charge. `0` casts on press. |
+| `size` | `1` | scales the whole effect |
+| `disabled` | — | |
+
+Events: `ougi-cast` on the button; `ougi-impact` on the target each time it is hit (`detail: { skill, at, index }`). Method: `cast()` fires without the hold.
+
+### `<ougi-summon>`
+
+A procedural four-layer magic circle. Each layer draws itself around the ring as `value` goes from 0 to 1. At 1 the layers lift apart, spin up and release a burst (facing the viewer) or a pillar of light (when tilted like a floor).
+
+| attribute | default | |
+|---|---|---|
+| `value` | `0` | 0..1. Crossing 1 summons. |
+| `pattern` | by seed | `arcane` `hexagram` `pentacle` `sun` `moon` `clockwork` `bagua` `flower` `runic` `celestial` `tech` `metatron` `thorn` |
+| `color` | `gold` | a preset or `#hex` |
+| `seed` | random | the same seed draws the same variation |
+| `tilt` | `0` | degrees the circle is tipped back. `0` faces you; around `65` lies on the floor and summons a pillar. |
+| `inscription` | — | text written around the inner ring, in the element's font |
+
+Event: `ougi-summoned`. Methods: `summon()`, `reroll()`. Whatever you put inside the element sits in the middle of the circle. Small circles use smaller textures automatically.
+
+### `<ougi-morph>`
+
+A 3D point cloud that morphs between shapes. Points off the focal plane swell into soft discs. Move the pointer to tilt it; click to scatter it into the next shape.
+
+| attribute | default | |
+|---|---|---|
+| `shapes` | `galaxy, lotus, dragon` | comma list of shapes; `text:Anything` forms text in the element's font |
+| `interval` | `4500` | ms between automatic morphs, `0` for manual |
+| `count` | `60000` | number of points |
+
+**Shapes:** `galaxy` `lotus` `dragon` `heart` `phoenix` `sword` `crown` `butterfly` `planet` `blackhole` `crystal` `moon` `tree` `knot` `dna` `atom` `star` `sakura`, and `text:…`.
+
+Methods: `morph(spec)`, `next()`. Give the element a height; the shape fits inside it.
+
+## Script API
+
+```js
+import { ougi } from './ougi-vfx/ougi.js';
+
+ougi.meteor(enemy, { color: 'ember' });               // skills that hit a spot take (at, options)
+ougi.dragon(button, enemy, { size: 1.2 });            // ranged ones take (from, to, options)
+ougi.cast('sword', null, { x: e.clientX, y: e.clientY });
+ougi.storm(enemy, { onImpact: (at, i) => hurt(enemy) });
+
+ougi.skills; ougi.circles; ougi.shapes; ougi.colors;   // every name, for building menus
+ougi.flash(1); ougi.shake(12); ougi.wave(element);
+ougi.configure({ shakePage: true });                  // also shake document.body (off by default)
+ougi.supported;                                       // false without WebGL2
+```
+
+Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `color`, `size`, `charge` (seconds of wind-up for `beam` and `nova`, `0` to skip) and `onImpact`.
+
+## Notes
+
+- Effects glow best on dark backgrounds: screen blending over white adds nothing visible.
+- Persistent elements only render while on screen, and the canvas stops entirely when nothing is playing.
+- `prefers-reduced-motion` turns off shake, shockwaves and colour fringing, caps flashes and thins out particles.
+- The canvas renders at up to 2× device pixels, capped at about 2.6 million pixels so large screens stay smooth.
+- Needs WebGL2. Without it the elements stay plain buttons and boxes and every call does nothing.
+
+## Try it
+
+```sh
+python3 -m http.server 8000     # from this folder
+# open http://localhost:8000/
+```
+
+## Layout
+
+```
+ougi.js          entry: registers the elements, exports the ougi API
+src/stage.js     the shared canvas: timeline, bloom, shockwaves, render loop
+src/batch.js     per-frame quads, rings, shells and tapered energy ribbons
+src/particles.js spark simulation
+src/prims.js     rings, shells, bursts, lightning, light pillars
+src/skills.js    beam, nova, pillars, storm and the charge aura
+src/skills2.js   the other fourteen skills
+src/moves.js     every skill by name with its defaults
+src/sprites.js   star, petal, cross and hex-shield textures
+src/circle.js    the thirteen magic-circle styles
+src/morph.js     the morph layer and the first three shapes
+src/shapes.js    the other fifteen shapes
+src/elements.js  <ougi-ult>, <ougi-summon>, <ougi-morph>
+```
+
+## License
+
+MIT

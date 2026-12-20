@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ougi VFX — ultimate effects for the web</title>
+<meta name="description" content="Gacha-game ultimate effects for the web: 18 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #06060b; --fg: #ecebf2; --mut: #8b8a9b; --dim: #5d5c6d; --line: rgba(255, 255, 255, .08); --gold: #ffc861; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.7 "Zen Kaku Gothic New", system-ui, sans-serif; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(80% 60% at 50% 0%, #15132a 0%, transparent 70%), radial-gradient(60% 50% at 100% 100%, #0f1424 0%, transparent 70%); }
+a { color: inherit; }
+code { font: 400 .88em "JetBrains Mono", monospace; color: #9ad3ff; }
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(18px, 4vw, 48px); background: linear-gradient(#06060bdd, #06060b00); }
+.mark { text-decoration: none; display: flex; white-space: nowrap; align-items: baseline; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+.mark span { font: 900 22px "Noto Serif JP", serif; color: var(--gold); }
+.top nav { display: flex; gap: clamp(10px, 2.4vw, 26px); font-size: 14px; color: var(--mut); flex-wrap: wrap; justify-content: flex-end; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { color: var(--fg); }
+
+.hero { position: relative; height: 94vh; min-height: 560px; }
+.hero ougi-morph { position: absolute; inset: 7vh 0 20vh; height: auto; font-family: "Noto Serif JP", serif; }
+.hero-copy { position: absolute; left: clamp(18px, 6vw, 96px); right: clamp(18px, 6vw, 96px); bottom: 6vh; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; pointer-events: none; }
+.hero h1 { margin: 0; font: 900 clamp(44px, 8vw, 104px)/.95 "Noto Serif JP", serif; letter-spacing: -.01em; }
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero p { margin: 0; max-width: 470px; color: var(--mut); }
+.hero p b { color: var(--fg); font-weight: 700; }
+.stats { display: flex; gap: 28px; margin-top: 14px; }
+.stats div { font: 900 30px/1 "Noto Serif JP", serif; color: var(--fg); }
+.stats small { display: block; margin-top: 6px; font: 400 12px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+
+.sec { position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(70px, 12vh, 140px) clamp(18px, 4vw, 48px) 0; }
+.head { display: grid; grid-template-columns: auto 1fr; gap: 4px 22px; align-items: baseline; margin-bottom: 30px; }
+.no { font: 400 13px "JetBrains Mono", monospace; color: var(--gold); }
+.head h2 { margin: 0; font: 900 clamp(30px, 4.4vw, 50px)/1.1 "Noto Serif JP", serif; }
+.head h2 small { font: 400 15px "JetBrains Mono", monospace; color: var(--dim); margin-left: 10px; vertical-align: middle; }
+.head p { grid-column: 2; margin: 6px 0 0; max-width: 680px; color: var(--mut); }
+.panel { position: relative; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(#0c0c14, #08080d); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips > span { font: 400 12px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; margin-right: 4px; min-width: 64px; }
+.chip, input[type=text] { font: inherit; font-size: 14px; color: var(--fg); background: #13131c; border: 1px solid #262633; border-radius: 999px; padding: 6px 15px; }
+.chip { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.chip:hover { border-color: #4a4a5c; }
+.chip.on { border-color: var(--gold); color: var(--gold); }
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+input[type=text] { width: 190px; outline: none; border-radius: 10px; }
+input[type=range] { width: 200px; accent-color: var(--gold); }
+.bar-row { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-top: 1px solid var(--line); }
+
+/* 01 */
+.arena { display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; }
+.casters { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; padding: 28px; border-right: 1px solid var(--line); align-content: start; }
+.casters ougi-ult { display: block; font-size: 14px; }
+.casters ougi-ult::part(button) { width: 100%; justify-content: center; }
+.field { position: relative; display: grid; place-items: center; min-height: 520px; }
+.boss { width: 120px; height: 120px; position: relative; animation: float 4s ease-in-out infinite; }
+.boss i { position: absolute; inset: 12px; transform: rotate(45deg); border-radius: 14px; background: linear-gradient(135deg, #3a2266, #12091f 60%); box-shadow: 0 0 0 1px #b98cff88 inset, 0 0 60px #7a3cff55, inset 0 0 40px #b98cff55; }
+.boss::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: radial-gradient(#fff, #c9a6ff 40%, transparent 70%); filter: blur(1px); }
+.boss.hit i { animation: hit .35s; }
+.boss.hit { animation: shake .35s, float 4s ease-in-out infinite; }
+.boss.healed i { animation: healed .6s; }
+@keyframes float { 50% { translate: 0 -12px; } }
+@keyframes hit { 0% { background: #fff; } 100% { background: linear-gradient(135deg, #3a2266, #12091f 60%); } }
+@keyframes healed { 0% { background: #7dffb6; } 100% { background: linear-gradient(135deg, #3a2266, #12091f 60%); } }
+@keyframes shake { 20% { transform: translate(-8px, 3px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, 2px); } 80% { transform: translate(3px, -1px); } }
+.hp { position: absolute; bottom: 30px; left: 50%; width: 200px; margin-left: -100px; height: 4px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
+.hp i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff6b5e, #ffc861); transition: width .4s; }
+.label { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font: 400 12px "JetBrains Mono", monospace; color: var(--dim); letter-spacing: .12em; }
+.desc { position: absolute; left: 24px; right: 24px; bottom: 50px; text-align: center; font-size: 14px; color: var(--mut); min-height: 1.7em; }
+.desc b { color: var(--fg); }
+
+/* 02 */
+.summon { display: grid; grid-template-columns: 1fr 1fr; }
+.summon figure { margin: 0; display: grid; justify-items: center; align-content: center; gap: 20px; padding: 44px 20px 36px; border-right: 1px solid var(--line); }
+#c1 { width: min(340px, 74vw); font-family: "Noto Serif JP", serif; }
+.pct { font: 900 34px "Noto Serif JP", serif; color: #fff; text-shadow: 0 0 18px #000; }
+.ctl { display: flex; flex-direction: column; gap: 16px; justify-content: center; padding: 30px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 18px; border-top: 1px solid var(--line); }
+.wall button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 10px 0 8px; border-radius: 14px; }
+.wall button:hover, .wall button.on { background: #ffffff08; }
+.wall button.on span { color: var(--gold); }
+.wall ougi-summon { width: 110px; }
+.wall span { font: 400 12px "JetBrains Mono", monospace; color: var(--mut); letter-spacing: .06em; }
+
+/* 03 */
+.morph { overflow: hidden; }
+.morph ougi-morph { height: 460px; font-family: "Noto Serif JP", serif; }
+
+/* 04 */
+#playground { height: 460px; display: grid; place-items: center; cursor: crosshair; overflow: hidden; border-radius: 22px 22px 0 0; }
+#playground p { margin: 0; color: var(--dim); font: 400 13px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; text-align: center; }
+.anchor { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #6cf; box-shadow: 0 0 14px #6cf; left: 26px; bottom: 26px; }
+
+pre { margin: 18px 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: #0a0a10; overflow-x: auto; font: 400 13.5px/1.7 "JetBrains Mono", monospace; color: #c9c7d6; }
+pre .t { color: var(--gold); } pre .a { color: #9ad3ff; } pre .s { color: #b8e6a8; } pre .c { color: var(--dim); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 18px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mut); font-weight: 400; }
+td code { line-height: 2; }
+footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px) 60px; color: var(--dim); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 900px) {
+  .arena, .summon { grid-template-columns: 1fr; }
+  .field { order: -1; min-height: 380px; border-bottom: 1px solid var(--line); }
+  .casters { border-right: 0; }
+  .summon figure { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .top nav a:nth-child(n+4) { display: none; }
+  .casters { grid-template-columns: 1fr 1fr; padding: 16px; gap: 10px; }
+  .casters ougi-ult { font-size: 12.5px; }
+  .stats { gap: 18px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#"><span>奥義</span>Ougi VFX</a>
+  <nav><a href="#ult">Ultimates</a><a href="#summon">Circles</a><a href="#morph">Morph</a><a href="#api">Script</a><a href="#install">Install</a><a href="https://github.com/Nonbangkok/ougi-vfx">GitHub</a></nav>
+</header>
+
+<section class="hero">
+  <ougi-morph id="hero" shapes="text:奥義, phoenix, galaxy, butterfly, blackhole, sakura, dragon, crown" interval="4200" count="80000"></ougi-morph>
+  <div class="hero-copy">
+    <div>
+      <h1>Ougi <em>VFX</em></h1>
+      <div class="stats"><div><span id="nSkills">18</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
+    </div>
+    <p><b>Gacha-game ultimate effects for the web.</b> Charge-and-cast buttons, summoning circles and 80,000-particle morphs on one WebGL2 layer with HDR bloom and shockwaves. No dependencies, no build step. Click the particles.</p>
+  </div>
+</section>
+
+<section class="sec" id="ult">
+  <div class="head"><span class="no">01</span><h2>Ultimates <small id="ultCount"></small></h2>
+    <p>Hold a button to charge: energy spirals in, rings tighten, the button shakes. Let go once the bar is full to cast at the target. Let go early and it fizzles. Space and Enter work too.</p></div>
+  <div class="panel arena">
+    <div class="casters" id="casters"></div>
+    <div class="field">
+      <span class="label">TARGET</span>
+      <div class="boss" id="boss"><i></i></div>
+      <div class="desc" id="desc">Hover a skill to read what it does.</div>
+      <div class="hp"><i id="hp"></i></div>
+    </div>
+    <div class="bar-row" style="grid-column:1/-1">
+      <div class="chips" id="ultColors"><span>colour</span></div>
+      <div class="chips" id="ultCharge"><span>charge</span><button class="chip" data-ms="350">fast</button><button class="chip on" data-ms="900">normal</button><button class="chip" data-ms="1800">long</button><button class="chip" data-ms="0">instant</button></div>
+      <div class="chips" id="ultSize"><span>size</span><button class="chip" data-k=".6">small</button><button class="chip on" data-k="1">normal</button><button class="chip" data-k="1.5">huge</button></div>
+    </div>
+  </div>
+<pre><span class="c">&lt;!-- skill: any of the names above · color: a preset or #hex · charge in ms · size multiplies everything --&gt;</span>
+<span class="t">&lt;ougi-ult</span> <span class="a">skill</span>=<span class="s">"meteor"</span> <span class="a">target</span>=<span class="s">"#boss"</span> <span class="a">color</span>=<span class="s">"ember"</span> <span class="a">charge</span>=<span class="s">"900"</span><span class="t">&gt;</span>Hold · Meteor<span class="t">&lt;/ougi-ult&gt;</span></pre>
+</section>
+
+<section class="sec" id="summon">
+  <div class="head"><span class="no">02</span><h2>Summoning circles <small id="circleCount"></small></h2>
+    <p>Four line-art layers that draw themselves as <code>value</code> rises. Pick a <code>pattern</code>; every seed varies it. At 1 the layers lift apart, spin up and release the summon. Use it as a progress ring, a loader or a reveal.</p></div>
+  <div class="panel">
+    <div class="summon">
+      <figure>
+        <ougi-summon id="c1" value="0.4" color="gold" pattern="arcane" inscription="OUGI VFX · OPEN THE GATE"><span class="pct" id="pct">40%</span></ougi-summon>
+        <div class="chips"><input type="range" id="v1" min="0" max="100" value="40" aria-label="Progress"><button class="chip" id="go">Summon</button><button class="chip" id="reroll">New seed</button></div>
+      </figure>
+      <div class="ctl">
+        <div class="chips" id="cColors"><span>colour</span></div>
+        <div class="chips" id="cTilt"><span>angle</span><button class="chip on" data-t="0">facing</button><button class="chip" data-t="40">tipped</button><button class="chip" data-t="66">floor</button></div>
+        <div class="chips" id="cText"><span>text</span><input type="text" id="insc" value="OUGI VFX · OPEN THE GATE" maxlength="40" aria-label="Inscription"></div>
+        <p style="margin:0;color:var(--mut);font-size:14px">Facing circles summon a burst toward you. Tipped onto the floor they summon a pillar of light.</p>
+      </div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </div>
+<pre><span class="t">&lt;ougi-summon</span> <span class="a">value</span>=<span class="s">"0.4"</span> <span class="a">pattern</span>=<span class="s">"clockwork"</span> <span class="a">color</span>=<span class="s">"frost"</span> <span class="a">tilt</span>=<span class="s">"0"</span> <span class="a">inscription</span>=<span class="s">"OPEN THE GATE"</span><span class="t">&gt;</span>40%<span class="t">&lt;/ougi-summon&gt;</span>
+<span class="c">// circle.value = 1 → summons and fires "ougi-summoned" · circle.summon() · circle.reroll()</span></pre>
+</section>
+
+<section class="sec" id="morph">
+  <div class="head"><span class="no">03</span><h2>Particle morph <small id="shapeCount"></small></h2>
+    <p>Tens of thousands of points in 3D that burst apart and re-form into any shape below, or any text you type. Points away from the focal plane swell into soft discs like a camera lens. Move the pointer to tilt it; click to scatter.</p></div>
+  <div class="panel morph">
+    <ougi-morph id="m" shapes="phoenix" interval="0" count="70000"></ougi-morph>
+    <div class="bar-row">
+      <div class="chips" id="shapes"><span>shape</span></div>
+      <div class="chips"><span>text</span><input type="text" id="mt" value="ตระการตา" maxlength="14" aria-label="Text to form"><button class="chip" id="mtGo">Form text</button><button class="chip" id="tour">Auto tour</button></div>
+    </div>
+  </div>
+<pre><span class="t">&lt;ougi-morph</span> <span class="a">shapes</span>=<span class="s">"text:Hello, phoenix, galaxy, heart"</span> <span class="a">interval</span>=<span class="s">"4500"</span> <span class="a">count</span>=<span class="s">"60000"</span><span class="t">&gt;&lt;/ougi-morph&gt;</span>
+<span class="c">// morph.morph('dragon') · morph.morph('text:Anything') · morph.next()</span></pre>
+</section>
+
+<section class="sec" id="api">
+  <div class="head"><span class="no">04</span><h2>Script API</h2>
+    <p>Every skill is one call. Pick one, then click the panel to cast it there. Ranged skills fly from the blue dot to where you click; the rest go off on the spot.</p></div>
+  <div class="panel">
+    <div id="playground"><span class="anchor" id="a1"></span><p id="pgHint">Click anywhere</p></div>
+    <div class="bar-row">
+      <div class="chips" id="pgSkills"><span>skill</span><button class="chip on" data-s="random">random</button></div>
+      <div class="chips" id="pgColors"><span>colour</span></div>
+    </div>
+  </div>
+<pre><span class="t">import</span> { ougi } <span class="t">from</span> <span class="s">'./ougi-vfx/ougi.js'</span>;
+
+ougi.<span class="a">meteor</span>(enemy, { color: <span class="s">'ember'</span> });              <span class="c">// skills that hit a spot take (at, options)</span>
+ougi.<span class="a">dragon</span>(button, enemy, { size: <span class="s">1.2</span> });          <span class="c">// ranged ones take (from, to, options)</span>
+ougi.<span class="a">cast</span>(<span class="s">'sword'</span>, null, { x: e.clientX, y: e.clientY });
+ougi.<span class="a">storm</span>(enemy, { onImpact: (at, i) =&gt; hurt(enemy) });
+ougi.skills  <span class="c">// every skill name · ougi.circles · ougi.shapes · ougi.colors</span></pre>
+</section>
+
+<section class="sec" id="install">
+  <div class="head"><span class="no">05</span><h2>Install</h2>
+    <p>Copy the <code>ougi-vfx</code> folder next to your page and load one module. It needs WebGL2; without it the elements stay plain and every call does nothing.</p></div>
+<pre><span class="t">&lt;script</span> <span class="a">type</span>=<span class="s">"module"</span> <span class="a">src</span>=<span class="s">"ougi-vfx/ougi.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+  <table id="ref">
+    <tr><th>Element</th><th>Attributes</th><th>Events and methods</th></tr>
+    <tr><td><code>&lt;ougi-ult&gt;</code></td><td><code>skill</code> <code>target</code> <code>color</code> <code>charge</code> (ms) <code>size</code> <code>disabled</code></td><td><code>ougi-cast</code>, <code>ougi-impact</code> (on the target) · <code>cast()</code></td></tr>
+    <tr><td><code>&lt;ougi-summon&gt;</code></td><td><code>value</code> <code>pattern</code> <code>color</code> <code>seed</code> <code>tilt</code> (deg) <code>inscription</code></td><td><code>ougi-summoned</code> · <code>summon()</code> <code>reroll()</code></td></tr>
+    <tr><td><code>&lt;ougi-morph&gt;</code></td><td><code>shapes</code> <code>interval</code> (ms, 0 = manual) <code>count</code></td><td><code>morph(spec)</code> <code>next()</code></td></tr>
+    <tr><td>skills</td><td colspan="2" id="refSkills"></td></tr>
+    <tr><td>patterns</td><td colspan="2" id="refCircles"></td></tr>
+    <tr><td>shapes</td><td colspan="2" id="refShapes"></td></tr>
+    <tr><td>colours</td><td colspan="2" id="refColors"></td></tr>
+  </table>
+</section>
+
+<footer><span>Ougi VFX · MIT</span><span>Effects sit on one screen-blended canvas, so they glow best on dark pages.</span></footer>
+
+<script type="module">
+import { ougi, MOVES } from './ougi.js';
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const css = c => ougi.palette(c).css;
+
+// One chip row; `onPick(value, chip)`. Returns the row.
+function chipRow(row, values, onPick, { label = v => v, dot = false, on } = {}) {
+  for (const v of values) {
+    const b = el('button', { className: 'chip' + (v === on ? ' on' : ''), type: 'button' });
+    if (dot && v !== 'auto') { const i = el('i'); i.style.setProperty('--c', css(v)); b.append(i); }
+    b.append(label(v));
+    b.dataset.v = v;
+    b.addEventListener('click', () => { row.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); onPick(v, b); });
+    row.append(b);
+  }
+  return row;
+}
+const single = (row, fn) => row.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { row.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); fn(b); }));
+
+const code = list => list.map(n => `<code>${n}</code>`).join(' ');
+$('#nSkills').textContent = ougi.skills.length; $('#nCircles').textContent = ougi.circles.length;
+$('#nShapes').textContent = ougi.shapes.length; $('#nColors').textContent = ougi.colors.length;
+$('#ultCount').textContent = ougi.skills.length + ' skills'; $('#circleCount').textContent = ougi.circles.length + ' patterns'; $('#shapeCount').textContent = ougi.shapes.length + ' shapes + text';
+$('#refSkills').innerHTML = code(ougi.skills); $('#refCircles').innerHTML = code(ougi.circles);
+$('#refShapes').innerHTML = code(ougi.shapes) + ' <code>text:…</code>'; $('#refColors').innerHTML = code(ougi.colors) + ' or any <code>#hex</code>';
+
+// 01 — a button per skill, and a target that takes hits
+const casters = $('#casters'), desc = $('#desc'), boss = $('#boss'), hp = $('#hp');
+for (const name of ougi.skills) {
+  const m = MOVES[name], b = el('ougi-ult', { textContent: m.label, title: m.desc });
+  b.setAttribute('skill', name); b.setAttribute('target', '#boss');
+  b.addEventListener('pointerenter', () => { desc.innerHTML = `<b>${m.label}</b> · ${m.desc}`; });
+  casters.append(b);
+}
+const ults = () => casters.querySelectorAll('ougi-ult');
+chipRow($('#ultColors'), ['auto', ...ougi.colors], v => ults().forEach(u => v === 'auto' ? u.removeAttribute('color') : u.setAttribute('color', v)), { dot: true, on: 'auto' });
+single($('#ultCharge'), b => ults().forEach(u => u.setAttribute('charge', b.dataset.ms)));
+single($('#ultSize'), b => ults().forEach(u => u.setAttribute('size', b.dataset.k)));
+let life = 100;
+boss.addEventListener('ougi-impact', e => {
+  const heal = e.detail.skill === 'heal' || e.detail.skill === 'barrier', cls = heal ? 'healed' : 'hit';
+  boss.classList.remove('hit', 'healed'); void boss.offsetWidth; boss.classList.add(cls);
+  life += heal ? 12 : -({ storm: 3, arrows: 2, missiles: 3, inferno: 3, starfall: 3, slash: 4, glacier: 5, meteor: 7 }[e.detail.skill] || 22);
+  if (life <= 0) life = 100;
+  life = Math.min(100, life);
+  hp.style.width = life + '%';
+});
+
+// 02 — the big circle, its controls and a wall of every pattern
+const c1 = $('#c1'), v1 = $('#v1'), pct = $('#pct'), wall = $('#wall');
+v1.addEventListener('input', () => { c1.value = v1.value / 100; pct.textContent = v1.value + '%'; });
+c1.addEventListener('ougi-summoned', () => setTimeout(() => { v1.value = 0; c1.value = 0; pct.textContent = '0%'; }, 3400));
+$('#go').addEventListener('click', () => c1.summon());
+$('#reroll').addEventListener('click', () => c1.reroll());
+chipRow($('#cColors'), ougi.colors, v => { c1.setAttribute('color', v); wall.querySelectorAll('ougi-summon').forEach(s => s.setAttribute('color', v)); }, { dot: true, on: 'gold' });
+single($('#cTilt'), b => c1.setAttribute('tilt', b.dataset.t));
+$('#insc').addEventListener('change', e => c1.setAttribute('inscription', e.target.value));
+for (const p of ougi.circles) {
+  const s = el('ougi-summon'), b = el('button', { type: 'button', className: p === 'arcane' ? 'on' : '' }, [s, el('span', { textContent: p })]);
+  s.setAttribute('pattern', p); s.setAttribute('value', '1'); s.setAttribute('color', 'gold');
+  b.addEventListener('click', () => {
+    wall.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    c1.setAttribute('pattern', p);
+    c1.scrollIntoView({ block: 'center' });
+  });
+  wall.append(b);
+}
+
+// 03 — morph controls
+const m = $('#m'), shapeRow = $('#shapes');
+let tour = 0;
+const stopTour = () => { clearInterval(tour); tour = 0; $('#tour').classList.remove('on'); };
+chipRow(shapeRow, ougi.shapes, v => { stopTour(); m.morph(v); }, { label: cap, on: 'phoenix' });
+const form = () => { stopTour(); m.morph('text:' + ($('#mt').value.trim() || 'Ougi')); shapeRow.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); };
+$('#mtGo').addEventListener('click', form);
+$('#mt').addEventListener('keydown', e => { if (e.key === 'Enter') form(); });
+$('#tour').addEventListener('click', () => {
+  if (tour) return stopTour();
+  $('#tour').classList.add('on');
+  let i = ougi.shapes.indexOf(m.current);
+  const step = () => { i = (i + 1) % ougi.shapes.length; const v = ougi.shapes[i]; m.morph(v); shapeRow.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === v)); };
+  step(); tour = setInterval(step, 3600);
+});
+
+// 04 — script API playground
+let pgSkill = 'random', pgColor = 'auto', last = -1;
+chipRow($('#pgSkills'), ougi.skills, v => { pgSkill = v; }, { label: v => MOVES[v].label });
+$('#pgSkills .chip').addEventListener('click', e => { pgSkill = 'random'; $('#pgSkills').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.currentTarget)); });
+chipRow($('#pgColors'), ['auto', ...ougi.colors], v => { pgColor = v; }, { dot: true, on: 'auto' });
+$('#playground').addEventListener('click', e => {
+  let name = pgSkill;
+  if (name === 'random') { do { name = ougi.skills[Math.random() * ougi.skills.length | 0]; } while (name === last); }
+  last = name;
+  const o = { size: .8 };
+  if (pgColor !== 'auto') o.color = pgColor;
+  const at = { x: e.clientX, y: e.clientY };
+  if (MOVES[name].ranged) ougi[name]($('#a1'), at, o); else ougi[name](at, o);
+  $('#pgHint').textContent = MOVES[name].label;
+});
+</script>
+</body>
+</html>

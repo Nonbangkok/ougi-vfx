@@ -230,7 +230,7 @@ class OugiSummon extends HTMLElement {
     const prog = (this.shown[0] + this.shown[1] + this.shown[2] + this.shown[3]) / 4;
     this.circle.draw(c, R, { tilt, reveal: this.shown, rot: this.rot, lift: this.lift * u * .5, shrink: this.lift, color: pal.main, I: .75 });
     S.batch.plane(c, R * 1.3, tilt, 0, pal.deep, .05 + prog * .07 + this.lift * .1, [2.2], KIND.GLOW);
-    const motes = Math.floor(dt * 90 * prog * (S.reduced ? .3 : 1) + Math.random() * prog);
+    const motes = Math.floor(dt * 90 * prog * S.density + Math.random() * prog);
     for (let i = 0; i < motes; i++) {
       const a = rand(0, 6.283), rr = Math.sqrt(Math.random()) * R * .95, p = planePoint(c, tilt, Math.cos(a) * rr, Math.sin(a) * rr), s = rand(.3, 1.2) * u * (1 + this.lift);
       S.particles.emit(p[0], p[1], p[2], n[0] * s, n[1] * s - u * .2, n[2] * s, { life: rand(1.5, 3.5), size: rand(.03, .07) * u, color: pal.main, drag: .995 });

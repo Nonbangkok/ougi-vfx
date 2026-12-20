@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ougi VFX — ultimate effects for the web</title>
-<meta name="description" content="Gacha-game ultimate effects for the web: 18 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
+<meta name="description" content="Gacha-game ultimate effects for the web: 30 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -52,6 +52,24 @@ code { font: 400 .88em "JetBrains Mono", monospace; color: #9ad3ff; }
 input[type=text] { width: 190px; outline: none; border-radius: 10px; }
 input[type=range] { width: 200px; accent-color: var(--gold); }
 .bar-row { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-top: 1px solid var(--line); }
+
+/* showcase */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 18px; }
+.show { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card { position: relative; height: 270px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(120% 90% at 50% 100%, #10101a, #08080d 70%); overflow: hidden; cursor: pointer; }
+.card:hover { border-color: #ffffff22; }
+.card.epic { border-color: #ffc86133; }
+.card h3 { position: absolute; left: 16px; top: 12px; margin: 0; font: 900 18px "Noto Serif JP", serif; pointer-events: none; }
+.card h3 small { display: block; font: 400 11px "JetBrains Mono", monospace; color: var(--dim); letter-spacing: .08em; margin-top: 2px; }
+.card .tag { position: absolute; right: 14px; top: 14px; font: 400 10px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+.card .dummy { position: absolute; left: 62%; top: 58%; width: 26px; height: 26px; margin: -13px; transform: rotate(45deg); border-radius: 5px; background: linear-gradient(135deg, #3a2266, #12091f); box-shadow: 0 0 0 1px #b98cff66 inset, 0 0 22px #7a3cff44; }
+.card .src { position: absolute; left: 14%; bottom: 16%; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .5; box-shadow: 0 0 10px #fff; }
+.card .dummy.hit { animation: hit .3s; }
+.card p { position: absolute; left: 16px; right: 16px; bottom: 10px; margin: 0; font-size: 12px; line-height: 1.45; color: var(--dim); pointer-events: none; }
+.morphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.morphs figure { margin: 0; border: 1px solid var(--line); border-radius: 18px; background: #08080d; overflow: hidden; }
+.morphs ougi-morph { height: 190px; font-family: "Noto Serif JP", serif; }
+.morphs figcaption { padding: 0 14px 10px; font: 400 12px "JetBrains Mono", monospace; color: var(--mut); letter-spacing: .06em; }
 
 /* 01 */
 .arena { display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; }
@@ -122,23 +140,39 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
 <body>
 <header class="top">
   <a class="mark" href="#"><span>奥義</span>Ougi VFX</a>
-  <nav><a href="#ult">Ultimates</a><a href="#summon">Circles</a><a href="#morph">Morph</a><a href="#api">Script</a><a href="#install">Install</a><a href="https://github.com/Nonbangkok/ougi-vfx">GitHub</a></nav>
+  <nav><a href="#all">All at once</a><a href="#ult">Ultimates</a><a href="#summon">Circles</a><a href="#morph">Morph</a><a href="#api">Script</a><a href="#install">Install</a><a href="https://github.com/Nonbangkok/ougi-vfx">GitHub</a></nav>
 </header>
 
 <section class="hero">
-  <ougi-morph id="hero" shapes="text:奥義, phoenix, galaxy, butterfly, blackhole, sakura, dragon, crown" interval="4200" count="80000"></ougi-morph>
+  <ougi-morph id="hero" shapes="text:奥義, phoenix, blackhole, butterfly, galaxy, sakura, dragon, crown" interval="4200" count="80000"></ougi-morph>
   <div class="hero-copy">
     <div>
       <h1>Ougi <em>VFX</em></h1>
-      <div class="stats"><div><span id="nSkills">18</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
+      <div class="stats"><div><span id="nSkills">30</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
     </div>
     <p><b>Gacha-game ultimate effects for the web.</b> Charge-and-cast buttons, summoning circles and 80,000-particle morphs on one WebGL2 layer with HDR bloom and shockwaves. No dependencies, no build step. Click the particles.</p>
   </div>
 </section>
 
+<section class="sec" id="all">
+  <div class="head"><span class="no">01</span><h2>Every skill at once <small id="allCount"></small></h2>
+    <p>Each card casts its skill on a loop by itself, so you can watch all of them side by side. Click a card to cast it again right away. Flashes and shakes are turned down here so thirty skills can play together.</p></div>
+  <div class="toolbar">
+    <div class="chips" id="showMode"><span>play</span><button class="chip on" data-m="wave">one after another</button><button class="chip" data-m="together">all together</button><button class="chip" data-m="pause">pause</button></div>
+    <div class="chips" id="showColor"><span>colour</span></div>
+  </div>
+  <div class="show" id="show"></div>
+</section>
+
+<section class="sec" id="shapesAll">
+  <div class="head"><span class="no">02</span><h2>Every shape at once</h2>
+    <p>All eighteen point-cloud shapes, each re-forming on its own. Hover to tilt one, click to scatter it.</p></div>
+  <div class="morphs" id="morphs"></div>
+</section>
+
 <section class="sec" id="ult">
-  <div class="head"><span class="no">01</span><h2>Ultimates <small id="ultCount"></small></h2>
-    <p>Hold a button to charge: energy spirals in, rings tighten, the button shakes. Let go once the bar is full to cast at the target. Let go early and it fizzles. Space and Enter work too.</p></div>
+  <div class="head"><span class="no">03</span><h2>Ultimates <small id="ultCount"></small></h2>
+    <p>Now try them by hand. Hold a button to charge: energy spirals in, rings tighten, the button shakes. Let go once the bar is full to cast at the target. Let go early and it fizzles. Space and Enter work too.</p></div>
   <div class="panel arena">
     <div class="casters" id="casters"></div>
     <div class="field">
@@ -158,8 +192,8 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
 </section>
 
 <section class="sec" id="summon">
-  <div class="head"><span class="no">02</span><h2>Summoning circles <small id="circleCount"></small></h2>
-    <p>Four line-art layers that draw themselves as <code>value</code> rises. Pick a <code>pattern</code>; every seed varies it. At 1 the layers lift apart, spin up and release the summon. Use it as a progress ring, a loader or a reveal.</p></div>
+  <div class="head"><span class="no">04</span><h2>Summoning circles <small id="circleCount"></small></h2>
+    <p>The wall below draws and summons every pattern on a loop. Four line-art layers draw themselves as <code>value</code> rises. Pick a <code>pattern</code>; every seed varies it. At 1 the layers lift apart, spin up and release the summon. Use it as a progress ring, a loader or a reveal.</p></div>
   <div class="panel">
     <div class="summon">
       <figure>
@@ -180,7 +214,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
 </section>
 
 <section class="sec" id="morph">
-  <div class="head"><span class="no">03</span><h2>Particle morph <small id="shapeCount"></small></h2>
+  <div class="head"><span class="no">05</span><h2>Particle morph <small id="shapeCount"></small></h2>
     <p>Tens of thousands of points in 3D that burst apart and re-form into any shape below, or any text you type. Points away from the focal plane swell into soft discs like a camera lens. Move the pointer to tilt it; click to scatter.</p></div>
   <div class="panel morph">
     <ougi-morph id="m" shapes="phoenix" interval="0" count="70000"></ougi-morph>
@@ -194,7 +228,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
 </section>
 
 <section class="sec" id="api">
-  <div class="head"><span class="no">04</span><h2>Script API</h2>
+  <div class="head"><span class="no">06</span><h2>Script API</h2>
     <p>Every skill is one call. Pick one, then click the panel to cast it there. Ranged skills fly from the blue dot to where you click; the rest go off on the spot.</p></div>
   <div class="panel">
     <div id="playground"><span class="anchor" id="a1"></span><p id="pgHint">Click anywhere</p></div>
@@ -213,7 +247,7 @@ ougi.skills  <span class="c">// every skill name · ougi.circles · ougi.shapes 
 </section>
 
 <section class="sec" id="install">
-  <div class="head"><span class="no">05</span><h2>Install</h2>
+  <div class="head"><span class="no">07</span><h2>Install</h2>
     <p>Copy the <code>ougi-vfx</code> folder next to your page and load one module. It needs WebGL2; without it the elements stay plain and every call does nothing.</p></div>
 <pre><span class="t">&lt;script</span> <span class="a">type</span>=<span class="s">"module"</span> <span class="a">src</span>=<span class="s">"ougi-vfx/ougi.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
   <table id="ref">
@@ -258,6 +292,58 @@ $('#ultCount').textContent = ougi.skills.length + ' skills'; $('#circleCount').t
 $('#refSkills').innerHTML = code(ougi.skills); $('#refCircles').innerHTML = code(ougi.circles);
 $('#refShapes').innerHTML = code(ougi.shapes) + ' <code>text:…</code>'; $('#refColors').innerHTML = code(ougi.colors) + ' or any <code>#hex</code>';
 
+// ---- showcase: every skill in its own card, casting on a loop ----
+const DUR = { ragnarok: 9.5, supernova: 4.6, mandala: 4.4, cannon: 4.2, gate: 4, eclipse: 3.6, sakura: 3.6, inferno: 3.4, heal: 3.2, barrier: 3.6, tempest: 3.4, raijin: 3.4, glacier: 3.2, singularity: 3.2, arrows: 3.4, fireworks: 3.8, rift: 3.2 };
+const show = $('#show'), cards = [];
+let mode = 'wave', showPal = 'auto';
+$('#allCount').textContent = ougi.skills.length + ' skills';
+ougi.skills.forEach((name, i) => {
+  const m = MOVES[name], card = el('div', { className: 'card' + (m.epic ? ' epic' : ''), title: m.desc });
+  card.innerHTML = `<h3>${m.label}<small>${name}</small></h3>${m.epic ? '<span class="tag">epic</span>' : ''}<span class="src"></span><span class="dummy"></span><p>${m.desc}</p>`;
+  const c = { name, card, dummy: card.querySelector('.dummy'), src: card.querySelector('.src'), next: performance.now() + 400 + i * 330, visible: false };
+  c.dummy.addEventListener('ougi-impact', () => { c.dummy.classList.remove('hit'); void c.dummy.offsetWidth; c.dummy.classList.add('hit'); });
+  card.addEventListener('click', () => fire(c));
+  show.append(card); cards.push(c);
+});
+function fire(c) {
+  const o = { size: .36, onImpact: () => c.dummy.dispatchEvent(new CustomEvent('ougi-impact')) };
+  if (showPal !== 'auto') o.color = showPal;
+  if (MOVES[c.name].ranged) ougi[c.name](c.src, c.dummy, o); else ougi[c.name](c.dummy, o);
+  c.next = performance.now() + ((DUR[c.name] || 2.8) + 1.4) * 1000;
+}
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  const c = cards.find(c => c.card === e.target), v = e.intersectionRatio > .6;
+  if (v && !c.visible) c.next = Math.max(c.next, performance.now() + 300 + Math.random() * 3200);
+  c.visible = v;
+}), { threshold: [0, .6, 1] });
+cards.forEach(c => cio.observe(c.card));
+let together = 0;
+setInterval(() => {
+  if (mode === 'pause' || document.hidden) return;
+  const now = performance.now();
+  if (mode === 'together') { if (now > together) { cards.forEach(c => c.visible && fire(c)); together = now + 7000; } return; }
+  for (const c of cards) if (c.visible && now > c.next) fire(c);
+}, 200);
+single($('#showMode'), b => { mode = b.dataset.m; together = 0; const now = performance.now(); cards.forEach((c, i) => { c.next = now + i * 330 % 3000; }); });
+chipRow($('#showColor'), ['auto', ...ougi.colors], v => { showPal = v; }, { dot: true, on: 'auto' });
+
+// While a showcase area is on screen, turn the camera juice down so many effects can share the screen.
+const busy = new Set();
+const calm = new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? busy.add(e.target) : busy.delete(e.target));
+  ougi.configure(busy.size ? { juice: .2, density: .4, exposure: .55 } : { juice: 1, density: 1, exposure: 1 });
+});
+['#all', '#wall', '#shapesAll'].forEach(s => calm.observe($(s)));
+
+// ---- every morph shape at once ----
+const morphs = $('#morphs');
+ougi.shapes.forEach((name, i) => {
+  const m = el('ougi-morph'), f = el('figure', {}, [m, el('figcaption', { textContent: name })]);
+  m.setAttribute('shapes', name); m.setAttribute('interval', '0'); m.setAttribute('count', '9000');
+  morphs.append(f);
+  setTimeout(() => setInterval(() => { if (!document.hidden) m.morph(name); }, 7000), 600 + i * 380);
+});
+
 // 01 — a button per skill, and a target that takes hits
 const casters = $('#casters'), desc = $('#desc'), boss = $('#boss'), hp = $('#hp');
 for (const name of ougi.skills) {
@@ -286,18 +372,31 @@ v1.addEventListener('input', () => { c1.value = v1.value / 100; pct.textContent 
 c1.addEventListener('ougi-summoned', () => setTimeout(() => { v1.value = 0; c1.value = 0; pct.textContent = '0%'; }, 3400));
 $('#go').addEventListener('click', () => c1.summon());
 $('#reroll').addEventListener('click', () => c1.reroll());
-chipRow($('#cColors'), ougi.colors, v => { c1.setAttribute('color', v); wall.querySelectorAll('ougi-summon').forEach(s => s.setAttribute('color', v)); }, { dot: true, on: 'gold' });
+chipRow($('#cColors'), ougi.colors, v => c1.setAttribute('color', v), { dot: true, on: 'gold' });
 single($('#cTilt'), b => c1.setAttribute('tilt', b.dataset.t));
 $('#insc').addEventListener('change', e => c1.setAttribute('inscription', e.target.value));
 for (const p of ougi.circles) {
   const s = el('ougi-summon'), b = el('button', { type: 'button', className: p === 'arcane' ? 'on' : '' }, [s, el('span', { textContent: p })]);
-  s.setAttribute('pattern', p); s.setAttribute('value', '1'); s.setAttribute('color', 'gold');
+  s.setAttribute('pattern', p); s.setAttribute('color', ['gold', 'cyan', 'violet', 'rose', 'jade', 'ember', 'frost', 'crimson', 'holy'][ougi.circles.indexOf(p) % 9]);
+  s.setAttribute('value', '0');
+  setTimeout(() => cycle(s), 300 + ougi.circles.indexOf(p) * 520);
   b.addEventListener('click', () => {
     wall.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     c1.setAttribute('pattern', p);
     c1.scrollIntoView({ block: 'center' });
   });
   wall.append(b);
+}
+
+// Each wall circle draws itself from 0 to 1, summons, then starts over.
+function cycle(s) {
+  let v = 0;
+  const t = setInterval(() => {
+    if (document.hidden) return;
+    v += .025;
+    s.value = Math.min(1, v);
+    if (v >= 1) { clearInterval(t); setTimeout(() => { s.value = 0; setTimeout(() => cycle(s), 900); }, 4200); }
+  }, 60);
 }
 
 // 03 — morph controls

@@ -16,7 +16,7 @@ export function chargeAura(S, getC, pal, u) {
     active() { return !this.dead; },
     update(dt) {
       const c = getC(), k = this.level, P = S.particles;
-      const n = Math.floor(dt * 1300 * k * (S.reduced ? .3 : 1) + Math.random());
+      const n = Math.floor(dt * 1300 * k * S.density + Math.random());
       for (let i = 0; i < n; i++) P.orbitIn(c, rand(1, 3) * u * (.6 + .4 * k), { life: rand(.35, .75), size: rand(.04, .1) * u, color: pick(pal.sparks), turns: rand(.6, 1.4) });
       if (k > .15 && (this.ringT += dt) > .24) { this.ringT = 0; ring(S, c, pal.hi, rand(1.4, 2.2) * u * (.5 + .5 * k), .45, { grow: false, thick: .03 }); }
       if (k > .55 && (this.arcT += dt) > .07) {
@@ -61,13 +61,13 @@ function fireBeam(S, from, to, o) {
     B.billboard(from, 2 * u * w + 1, 2 * u * w + 1, 0, pal.deep, .6 * w, [2.4], KIND.GLOW);
     if (!hit && t >= .13) { hit = true; impact(S, to, o); }
     if (hit && w > .1) {
-      const m = Math.round(30 * dt * 60 * (S.reduced ? .3 : 1));
+      const m = Math.round(30 * dt * 60 * S.density);
       for (let i = 0; i < m; i++) {
         const s = rand(0, len), off = rand(-.5, .5) * u * w, sp = rand(10, 22) * u;
         P.emit(from[0] + nx * s - ny * off, from[1] + ny * s + nx * off, rand(-.5, .5) * u * w, nx * sp + rand(-1, 1) * u, ny * sp + rand(-1, 1) * u, rand(-1, 1) * u,
           { life: rand(.15, .35), size: rand(.04, .09) * u, color: pick(pal.sparks) });
       }
-      const m2 = Math.round(22 * dt * 60 * (S.reduced ? .3 : 1));
+      const m2 = Math.round(22 * dt * 60 * S.density);
       for (let i = 0; i < m2; i++) {
         const d = [rand(-1, 1), rand(-1, 1), rand(-1, 1)], dot = d[0] * nx + d[1] * ny;
         if (dot > 0) { d[0] -= 2 * dot * nx; d[1] -= 2 * dot * ny; }
@@ -110,7 +110,7 @@ export function nova(S, at, o) {
     const cr = (.05 + easeIn(k) * .75) * u;
     S.batch.billboard(C, cr, cr, 0, pal.main, 1.4, [1.2, 1.6], KIND.SHELL);
     S.batch.billboard(C, (1 + k * 3) * u, (1 + k * 3) * u, 0, pal.deep, .2 + k * .6, [2.4], KIND.GLOW);
-    const n = Math.floor(dt * 1800 * (S.reduced ? .3 : 1));
+    const n = Math.floor(dt * 1800 * S.density);
     for (let i = 0; i < n; i++) P.orbitIn(C, rand(2, 5) * u, { life: rand(.4, .85), size: rand(.05, .11) * u, color: pick(pal.sparks), turns: rand(.5, 1.2) });
     S.shake(k * 5);
   }, boom);

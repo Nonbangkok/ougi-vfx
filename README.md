@@ -2,9 +2,11 @@
 
 Gacha-game ultimate effects for the web. *Ougi* (奥義) is a fighter's secret finishing move.
 
-**18 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
+**30 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
 
-Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a fire tornado or a giant sword hits its target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
+Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a supernova, a phoenix or a heaven gate hits its target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
+
+The [gallery](https://nonbangkok.github.io/ougi-vfx/) plays every skill, circle and shape at once, each on its own loop.
 
 Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, a seven-level bloom, screen-space shockwave distortion and chromatic aberration. The canvas uses `mix-blend-mode: screen`, so it only ever adds light, never blocks clicks, and hides itself whenever nothing is playing. No dependencies, no build step, MIT licensed.
 
@@ -38,6 +40,18 @@ Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, 
 | `starfall` | violet | Twenty shooting stars arc down around the target. |
 | `missiles` | cyan | A fan of fourteen homing orbs. *Ranged.* |
 | `orb` | gold | A giant sphere gathers in the sky, then falls. |
+| `supernova` | gold | A star collapses, then detonates in waves of colour. *Epic.* |
+| `phoenix` | ember | A burning bird flies from the caster and bursts into a fire column. *Ranged, epic.* |
+| `raijin` | violet | The sky crackles, then a god-sized bolt splits the screen. *Epic.* |
+| `chain` | cyan | Lightning hops through eight points, then strikes them all at once. *Ranged.* |
+| `eclipse` | crimson | A black sun with a burning corona rains rays down. *Epic.* |
+| `gate` | gold | A towering circle opens above the target and fires through it. *Epic.* |
+| `rift` | violet | Space cracks open and spikes of light tear out of it. |
+| `tempest` | frost | A cyclone of wind ribbons wraps the target, then blows outward. |
+| `cannon` | cyan | A long charge into a screen-wide beam that keeps hammering. *Ranged, epic.* |
+| `fireworks` | gold | Fourteen rockets climb and burst in every colour. |
+| `mandala` | holy | Five circles of different styles stack up, lift and collapse into light. *Epic.* |
+| `ragnarok` | crimson | The finale: a meteor shower, a judgement blade and a supernova. *Epic.* |
 
 Ranged skills fly from the caster to the target; the rest go off on the target.
 
@@ -102,6 +116,7 @@ ougi.storm(enemy, { onImpact: (at, i) => hurt(enemy) });
 ougi.skills; ougi.circles; ougi.shapes; ougi.colors;   // every name, for building menus
 ougi.flash(1); ougi.shake(12); ougi.wave(element);
 ougi.configure({ shakePage: true });                  // also shake document.body (off by default)
+ougi.configure({ juice: .2, density: .4, exposure: .55 }); // tone everything down when many effects play at once
 ougi.supported;                                       // false without WebGL2
 ```
 
@@ -111,6 +126,7 @@ Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `col
 
 - Effects glow best on dark backgrounds: screen blending over white adds nothing visible.
 - Persistent elements only render while on screen, and the canvas stops entirely when nothing is playing.
+- `juice` scales flashes, shake, shockwaves and colour fringing; `density` scales particle counts; `exposure` scales overall brightness. All default to 1.
 - `prefers-reduced-motion` turns off shake, shockwaves and colour fringing, caps flashes and thins out particles.
 - The canvas renders at up to 2× device pixels, capped at about 2.6 million pixels so large screens stay smooth.
 - Needs WebGL2. Without it the elements stay plain buttons and boxes and every call does nothing.
@@ -131,7 +147,8 @@ src/batch.js     per-frame quads, rings, shells and tapered energy ribbons
 src/particles.js spark simulation
 src/prims.js     rings, shells, bursts, lightning, light pillars
 src/skills.js    beam, nova, pillars, storm and the charge aura
-src/skills2.js   the other fourteen skills
+src/skills2.js   fourteen more skills, meteor to orb
+src/skills3.js   the twelve epic skills, supernova to ragnarok
 src/moves.js     every skill by name with its defaults
 src/sprites.js   star, petal, cross and hex-shield textures
 src/circle.js    the thirteen magic-circle styles

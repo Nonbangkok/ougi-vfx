@@ -30,7 +30,7 @@ export function glowFlash(S, c, R, col, I, dur, { tilt = null, pow = 2.2 } = {})
 }
 
 export function burst(S, c, n, { speed = [100, 600], colors = [WHITE], size = [3, 8], life = [.4, 1.2], drag = .95, grav = 0, up = 0 } = {}) {
-  if (S.reduced) n = Math.ceil(n / 3);
+  n = Math.ceil(n * S.density);
   for (let i = 0; i < n; i++) {
     const d = randUnit(), s = rand(...speed);
     S.particles.emit(c[0], c[1], c[2], d[0] * s, d[1] * s + up, d[2] * s, { life: rand(...life), size: rand(...size), color: pick(colors), drag, grav });
@@ -79,7 +79,7 @@ export function pillar(S, g, r, h, col, { dur = 1.6, rate = 6, I = .6, tilt = 1.
     const w = r * (1 + (1 - up) * .9) * (.3 + .7 * fade);
     S.batch.strip([g, [g[0], g[1] - h * up, g[2]]], w * 2, col, fade * I * (1 + (1 - up) * 1.5), [h / (r * 6), .3, 9, 1.3], KIND.ENERGY);
     S.batch.plane(g, r * 3, tilt, 0, col, fade * 1.1, [2.2], KIND.GLOW);
-    const n = S.reduced ? Math.ceil(rate / 3) : rate;
+    const n = Math.round(rate * S.density + Math.random() - .5);
     for (let i = 0; i < n; i++) {
       S.particles.emit(g[0] + rand(-r, r), g[1] - rand(0, u), g[2] + rand(-r, r) * st, rand(-.3, .3) * u, -rand(4, 11) * u, 0,
         { life: rand(.5, 1.1), size: rand(.04, .1) * u, color: col, drag: .99 });

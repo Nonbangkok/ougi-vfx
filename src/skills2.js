@@ -10,14 +10,14 @@ import { sprite } from './sprites.js';
 const WHITE = [2.6, 2.6, 2.6];
 const FLOOR = 1.26;
 const TAU = Math.PI * 2;
-const many = (S, n) => Math.max(1, Math.round(S.reduced ? n / 3 : n));
-const bez = (a, b, c, t) => [0, 1, 2].map(i => (1 - t) * (1 - t) * a[i] + 2 * (1 - t) * t * b[i] + t * t * c[i]);
+export const many = (S, n) => Math.max(0, Math.round(n * S.density + Math.random() - .5));
+export const bez = (a, b, c, t) => [0, 1, 2].map(i => (1 - t) * (1 - t) * a[i] + 2 * (1 - t) * t * b[i] + t * t * c[i]);
 // How high above c a sky effect can sit and still be on screen.
-const above = (c, want, floor) => Math.max(floor, Math.min(want, c[1] - floor));
-const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+export const above = (c, want, floor) => Math.max(floor, Math.min(want, c[1] - floor));
+export const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 // A smaller version of the beam's impact, scaled by k.
-function boom(S, at, o, k = 1, i = 0) {
+export function boom(S, at, o, k = 1, i = 0) {
   const { pal, u } = o;
   S.wave(at[0], at[1], .8 * k, .8); S.flash(.8 * k); S.ca(.02 * k); S.shake(11 * k);
   shell(S, at, pal.main, .2 * u, 2 * u * k, .5, { rim: 2, core: .5, I: 1.1 });
@@ -27,7 +27,7 @@ function boom(S, at, o, k = 1, i = 0) {
   o.onImpact?.(at, i);
 }
 
-function circleAt(S, c, R, tilt, pal, dur, I = .75) {
+export function circleAt(S, c, R, tilt, pal, dur, I = .75) {
   const mc = new MagicCircle(S, Math.random() * 1e9 | 0), reveal = [0, 0, 0, 0], rot = [0, 1, 2, 3];
   S.add(dur, (k, dt) => {
     const t = k * dur;

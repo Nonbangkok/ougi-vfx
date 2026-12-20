@@ -96,7 +96,7 @@ void main() {
 
 const COMP_FS = `#version 300 es
 precision highp float;
-uniform sampler2D uScene, uBloom; uniform float uBloomStr, uCA, uFlash, uAspect; uniform vec4 uWaves[4];
+uniform sampler2D uScene, uBloom; uniform float uBloomStr, uCA, uFlash, uAspect, uExposure; uniform vec4 uWaves[4];
 in vec2 vUv; out vec4 o;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 void main() {
@@ -109,7 +109,7 @@ void main() {
   vec2 c = uv - .5; vec2 off = c * uCA * (1. + length(c) * 3.) * 4.;
   vec3 s = vec3(texture(uScene, uv + off).r, texture(uScene, uv).g, texture(uScene, uv - off).b);
   vec3 b = vec3(texture(uBloom, uv + off).r, texture(uBloom, uv).g, texture(uBloom, uv - off).b);
-  vec3 col = aces(s + b * uBloomStr + uFlash);
+  vec3 col = aces((s + b * uBloomStr) * uExposure + uFlash);
   col = max(col - .004, 0.) * 1.004; // keep the faint halo from greying the page
   o = vec4(pow(col, vec3(1. / 2.2)), 1.);
 }`;
@@ -152,7 +152,7 @@ export class Stage {
     gl.bindVertexArray(null);
     this.white = this.solid([255, 255, 255, 255]);
     this.black = this.solid([0, 0, 0, 255]);
-    this.batch = new Batch(gl);
+    this.batch = new Batch(gl, 240000);
     this.particles = new Particles(gl);
     this.tasks = [];
     this.layers = [];
@@ -165,7 +165,9 @@ export class Stage {
     this.caAmt = 0;
     this.offset = [0, 0];
     this.bloomStr = .18;
-    this.config = { shakePage: false };
+    // juice scales flash, shake, shockwaves and colour fringing; density scales particle counts;
+    // exposure scales the whole layer's brightness.
+    this.config = { shakePage: false, juice: 1, density: 1, exposure: 1 };
     this.running = false;
     this.dirty = true;
     this.tick = this.tick.bind(this);
@@ -195,11 +197,13 @@ export class Stage {
   addLayer(l) { this.layers.push(l); this.wake(); return l; }
 
   // ---- camera juice ----
-  shake(px) { if (!reduced()) { this.shakeAmt = Math.max(this.shakeAmt, px); this.wake(); } }
-  flash(v) { this.flashAmt = Math.max(this.flashAmt, reduced() ? Math.min(v, .2) : v); this.wake(); }
-  ca(v) { if (!reduced()) this.caAmt = Math.max(this.caAmt, v); }
+  get density() { return (reduced() ? .33 : 1) * this.config.density; }
+  shake(px) { if (!reduced()) { this.shakeAmt = Math.max(this.shakeAmt, px * this.config.juice); this.wake(); } }
+  flash(v) { v *= this.config.juice; this.flashAmt = Math.max(this.flashAmt, reduced() ? Math.min(v, .2) : v); this.wake(); }
+  ca(v) { if (!reduced()) this.caAmt = Math.max(this.caAmt, v * this.config.juice ** 2); }
   wave(x, y, s = 1, dur = .9) {
-    if (reduced()) return;
+    s *= this.config.juice;
+    if (reduced() || Math.abs(s) < .05) return;
     this.waves.push({ x: x / innerWidth, y: 1 - y / innerHeight, t: 0, dur, s });
     if (this.waves.length > 4) this.waves.shift();
     this.wake();
@@ -335,8 +339,9 @@ export class Stage {
     }
     this.pass(this.progComp, null, { uScene: sc.tex, uBloom: L.length ? L[0].tex : this.black }, {
       uBloomStr: this.bloomStr + Math.min(this.flashAmt, 2) * .05,
-      uCA: .0015 + this.caAmt,
+      uCA: .0005 + this.caAmt,
       uFlash: Math.min(this.flashAmt, 2) * .05,
+      uExposure: this.config.exposure,
       uAspect: this.W / this.H,
       uWaves: this.waveData,
     });

@@ -9,6 +9,7 @@ import { chargeAura, fizzle } from './skills.js';
 import { MOVES, perform } from './moves.js';
 import { MagicCircle, glyphTextures } from './circle.js';
 import { MorphLayer, makeShape } from './morph.js';
+import { sfx } from './audio.js';
 
 const WHITE = [2.6, 2.6, 2.6];
 const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
@@ -127,7 +128,7 @@ class OugiUlt extends HTMLElement {
     if (lv >= 1) this.cast();
     else {
       const S = getStage();
-      if (S && lv > .08) S.here(() => fizzle(S, centerOf(this.btn), { pal: this.pal, u: S.u * .7 * this.sizeK }));
+      if (S && lv > .08) S.here(() => fizzle(S, centerOf(this.btn), { pal: this.pal, u: S.u * .7 * this.sizeK }), this.hasAttribute('muted'));
     }
   }
 
@@ -139,7 +140,7 @@ class OugiUlt extends HTMLElement {
     const to = tEl ? centerOf(tEl) : null;
     const onImpact = (at, i) => (tEl || this).dispatchEvent(new CustomEvent('ougi-impact', { bubbles: true, composed: true, detail: { skill, at, index: i, source: this } }));
     if (S) {
-      const o = { pal: this.pal, u: S.u * this.sizeK, charge: 0, onImpact };
+      const o = { pal: this.pal, u: S.u * this.sizeK, charge: 0, onImpact, quiet: this.hasAttribute('muted') };
       const m = MOVES[skill], away = [from[0] < innerWidth / 2 ? innerWidth * .85 : innerWidth * .15, from[1], 0];
       perform(S, skill, from, to || (m.ranged ? away : from), o, this.getAttribute('cinematic') ?? 'auto');
     }
@@ -272,8 +273,9 @@ class OugiSummon extends HTMLElement {
         burst(S, c, 2000, { speed: [1.5 * u, 9 * u], colors: [pal.main, WHITE], size: [.04 * u, .11 * u], life: [.6, 1.6], drag: .95 });
       }
       for (let i = 0; i < 24; i++) this.glyph(c, R, tilt, pal, rand(2.5, 4.5));
+      sfx(S, 'shine', c[0]); sfx(S, 'chime', 6, c[0]);
       this.dispatchEvent(new CustomEvent('ougi-summoned', { bubbles: true, composed: true }));
-    }));
+    }, this.hasAttribute('muted')));
     S.after(3.4, () => S.add(1.1, k => { this.lift = 1 - easeIO(k); }, () => { this.busy = false; }));
   }
 }
@@ -348,6 +350,7 @@ class OugiMorph extends HTMLElement {
     if (i >= 0) this.idx = i;
     this.elapsed = 0;
     this.layer.morphTo(makeShape(spec, this.layer.N, this.font), spec);
+    if (!this.hasAttribute('muted')) { const r = this.getBoundingClientRect(), x = r.left + r.width / 2; sfx(this.S, 'whoosh', .9, x); sfx(this.S, 'chime', 4, x); }
     this.S.wake();
   }
 }

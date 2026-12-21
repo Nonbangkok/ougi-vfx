@@ -2,13 +2,15 @@
 
 Gacha-game ultimate effects for the web. *Ougi* (奥義) is a fighter's secret finishing move.
 
-**54 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
+**66 skills with synthesized sound · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
 
 Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a falling sun, a halo of swords or cuts that split the whole screen hit the target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
 
 The [gallery](https://nonbangkok.github.io/ougi-vfx/) plays every skill, circle and shape at once, each on its own loop.
 
 Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, a seven-level bloom, screen-space shockwave distortion and chromatic aberration. The canvas uses `mix-blend-mode: screen`, so it only ever adds light, never blocks clicks, and hides itself whenever nothing is playing. No dependencies, no build step, MIT licensed.
+
+**Sound.** Every hit, slash, thunderclap, chime and cut-in is synthesized live with WebAudio: no audio files, nothing to download. Browsers only allow audio after the first click or key press, so effects stay silent until then. Turn it off with `ougi.sound.enabled = false`, set `ougi.sound.volume` (0 to 1), or add `muted` to any element.
 
 ```html
 <script type="module" src="ougi-vfx/ougi.js"></script>
@@ -76,10 +78,22 @@ Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, 
 | `sanctuary` | holy | A vast circle spreads under the target, six pillars rise, light descends. *Epic.* |
 | `dimension` | violet | Three cuts split the whole screen, then space tears apart along them. *Epic.* |
 | `ougi` | gold | The finale this library is named after: dimension cuts, a sword halo and a falling sun. *Epic.* |
+| `quake` | ember | The ground splits from the caster to the target and spikes erupt along the crack. *Ranged.* |
+| `swordstorm` | cyan | Two dozen blades whirl round the target in a rising tornado, then stab inward. *Epic.* |
+| `kaleidoscope` | rose | Mirrored rings of coloured geometry turn, bloom and collapse. *Epic.* |
+| `bloodmoon` | crimson | A crimson moon rises and rains blades of red light. *Epic.* |
+| `gravity` | violet | Rings of force slam down on the target again and again. |
+| `lanterns` | ember | Warm lanterns drift up into the sky, then fall as fire. |
+| `chakram` | jade | Three spinning ring blades are thrown, circle the target twice and return. *Ranged.* |
+| `pulsar` | frost | A spinning star sweeps twin jets like a lighthouse and pulses shockwaves. *Epic.* |
+| `titan` | gold | Two giant hands of light sweep in from the sides and clap on the target. *Epic.* |
+| `bloom` | jade | A meadow of light flowers opens in a wave across the floor. |
+| `starlance` | holy | A giant spear of light is hurled from the caster and pierces the ground. *Ranged, epic.* |
+| `shinra` | holy | The grand finale: a kaleidoscope, a titan's clap, gravity and a lance from heaven. *Epic.* |
 
 Ranged skills fly from the caster to the target; the rest go off on the target.
 
-**Cut-ins.** Epic skills open with a gacha-style cut-in: the page dims, a slanted band with the skill's kanji name (超新星, 鳳凰, 創世 …) slams across the screen while speed lines rush in, then the skill fires into the dark. Set `cinematic="on"` or `"off"` on `<ougi-ult>`, or pass `cinematic: true | false` to the script API; the default, `auto`, plays it for epic skills only. Every move's kanji name is in `MOVES[name].kanji`.
+**Cut-ins.** Epic skills open with a gacha-style cut-in: the page dims, a slanted band with the skill's kanji name (超新星, 鳳凰, 創世 …) slams across the screen while speed lines rush in, then the skill fires into the dark. Set `cinematic="on"` or `"off"` on `<ougi-ult>`, or pass `cinematic: true | false` to the script API; the default, `auto`, plays it for epic skills only. Every move's kanji name is in `MOVES[name].kanji`. The four finales (`ragnarok`, `genesis`, `ougi`, `shinra`) get the grand version: letterbox bars close in, a first band reading 奥義 sweeps the other way, a white slice crosses the screen, then the name lands with taiko hits.
 
 **Colours:** `cyan` `gold` `violet` `crimson` `jade` `rose` `ember` `frost` `holy`, or any `#hex`.
 
@@ -97,6 +111,7 @@ A button you hold to charge. Release when the bar is full to cast; release early
 | `charge` | `900` | ms to fully charge. `0` casts on press. |
 | `size` | `1` | scales the whole effect |
 | `cinematic` | `auto` | `on`, `off` or `auto` (cut-in for epic skills only) |
+| `muted` | — | cast without sound |
 | `disabled` | — | |
 
 Events: `ougi-cast` on the button; `ougi-impact` on the target each time it is hit (`detail: { skill, at, index }`). Method: `cast()` fires without the hold.
@@ -113,6 +128,7 @@ A procedural four-layer magic circle. Each layer draws itself around the ring as
 | `seed` | random | the same seed draws the same variation |
 | `tilt` | `0` | degrees the circle is tipped back. `0` faces you; around `65` lies on the floor and summons a pillar. |
 | `inscription` | — | text written around the inner ring, in the element's font |
+| `muted` | — | summon without sound |
 
 Event: `ougi-summoned`. Methods: `summon()`, `reroll()`. Whatever you put inside the element sits in the middle of the circle. Small circles use smaller textures automatically.
 
@@ -125,6 +141,7 @@ A 3D point cloud that morphs between shapes. Points off the focal plane swell in
 | `shapes` | `galaxy, lotus, dragon` | comma list of shapes; `text:Anything` forms text in the element's font |
 | `interval` | `4500` | ms between automatic morphs, `0` for manual |
 | `count` | `60000` | number of points |
+| `muted` | — | morph without sound |
 
 **Shapes:** `galaxy` `lotus` `dragon` `heart` `phoenix` `sword` `crown` `butterfly` `planet` `blackhole` `crystal` `moon` `tree` `knot` `dna` `atom` `star` `sakura`, and `text:…`.
 
@@ -145,10 +162,11 @@ ougi.flash(1); ougi.shake(12); ougi.wave(element);
 ougi.configure({ shakePage: true });                  // also shake document.body (off by default)
 ougi.configure({ juice: .2, density: .4, exposure: .55 }); // tone everything down when many effects play at once
 ougi.configure({ anchor: 'screen' });                // pin effects to the viewport instead of the page
+ougi.configure({ sound: false });                    // or ougi.sound.enabled = false; ougi.sound.volume = .4
 ougi.supported;                                       // false without WebGL2
 ```
 
-Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `color`, `size`, `charge` (seconds of wind-up for `beam` and `nova`, `0` to skip), `cinematic` and `onImpact`.
+Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `color`, `size`, `charge` (seconds of wind-up for `beam` and `nova`, `0` to skip), `cinematic`, `muted` and `onImpact`.
 
 ## Notes
 
@@ -180,6 +198,8 @@ src/skills2.js   fourteen more skills, meteor to orb
 src/skills3.js   twelve epic skills, supernova to ragnarok
 src/skills4.js   twelve more, halo to genesis
 src/skills5.js   twelve more, crescent to ougi
+src/skills6.js   twelve more, quake to shinra
+src/audio.js     synthesized sound effects: explosions, slashes, thunder, chimes, the cut-in
 src/cinema.js    the cut-in: page dim, name band and speed lines
 src/moves.js     every skill by name with its defaults
 src/sprites.js   star, petal, cross and hex-shield textures

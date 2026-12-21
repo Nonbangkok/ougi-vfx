@@ -2,6 +2,7 @@
 // It sits over the page with mix-blend-mode: screen, so black is invisible and light adds.
 // It only runs while something is on screen, then hides itself.
 
+import { sfx } from './audio.js';
 import { compile, makeTarget, deleteTarget, canvasTexture, FS_VS, NOISE, PROJ } from './gl.js';
 import { Batch } from './batch.js';
 import { Particles } from './particles.js';
@@ -184,6 +185,8 @@ export class Stage {
     // origin), so skill code can keep working in plain viewport px; the render subtracts the live scroll.
     this.ctx = null;
     this.liveNext = false;
+    // quiet: tasks created while it is set make no sound (the showcase loops).
+    this.quiet = false;
     this.view = [0, 0];
     this.drawOrg = [0, 0];
     this.running = false;
@@ -211,18 +214,22 @@ export class Stage {
 
   // ---- timeline ----
   add(dur, fn, end) {
-    const k = { t: 0, dur, fn, end, org: this.liveNext ? null : this.ctx || this.scrollNow() };
+    const k = { t: 0, dur, fn, end, org: this.liveNext ? null : this.ctx || this.scrollNow(), quiet: this.quiet };
     this.tasks.push(k); this.wake(); return k;
   }
   /** Current scroll, or [0, 0] when effects are pinned to the screen. */
   scrollNow() { return this.config.anchor === 'screen' ? [0, 0] : [scrollX, scrollY]; }
   /** Run fn with everything it creates anchored to the page at the current scroll position. */
-  here(fn) { const o = this.scrollNow(), prev = this.ctx; this.ctx = o; this.setDraw(o); try { return fn(); } finally { this.ctx = prev; } }
+  here(fn, quiet = false) {
+    const o = this.scrollNow(), prev = this.ctx, pq = this.quiet;
+    this.ctx = o; this.quiet = quiet; this.setDraw(o);
+    try { return fn(); } finally { this.ctx = prev; this.quiet = pq; }
+  }
   /** Run fn with the tasks it adds following the screen instead (cut-in lines, a charge aura on a live button). */
   live(fn) { this.liveNext = true; try { return fn(); } finally { this.liveNext = false; } }
   setDraw(o) { this.drawOrg = o; this.batch.ox = o[0]; this.batch.oy = o[1]; this.particles.ox = o[0]; this.particles.oy = o[1]; }
   after(d, fn) { this.add(d, null, fn); }
-  addLayer(l) { if (l.org === undefined) l.org = this.liveNext ? null : this.ctx; this.layers.push(l); this.wake(); return l; }
+  addLayer(l) { if (l.org === undefined) l.org = this.liveNext ? null : this.ctx; if (l.quiet === undefined) l.quiet = this.quiet; this.layers.push(l); this.wake(); return l; }
 
   // ---- camera juice ----
   get density() { return (reduced() ? .33 : 1) * this.config.density; }
@@ -230,6 +237,7 @@ export class Stage {
   flash(v) { v *= this.config.juice; this.flashAmt = Math.max(this.flashAmt, reduced() ? Math.min(v, .2) : v); this.wake(); }
   ca(v) { if (!reduced()) this.caAmt = Math.max(this.caAmt, v * this.config.juice ** 2); }
   wave(x, y, s = 1, dur = .9) {
+    if (s > .2) sfx(this, 'boom', s, x); else if (s < -.2) sfx(this, 'suck', x);
     s *= this.config.juice;
     if (reduced() || Math.abs(s) < .05) return;
     this.waves.push({ x: x + this.drawOrg[0], y: y + this.drawOrg[1], t: 0, dur, s });
@@ -239,6 +247,7 @@ export class Stage {
 
   /** God rays streaming out from (x, y) in viewport px. Two can run at once. */
   rays(x, y, s = 1, dur = 1.2) {
+    sfx(this, 'shine', x);
     s *= this.config.juice;
     if (reduced() || s < .05) return;
     this.rayList.push({ x: x + this.drawOrg[0], y: y + this.drawOrg[1], t: 0, dur, s });
@@ -299,14 +308,14 @@ export class Stage {
       k.t += dt;
       const done = k.t >= k.dur;
       const o = k.org || now;
-      this.ctx = o; this.setDraw(o);
+      this.ctx = o; this.quiet = k.quiet; this.setDraw(o);
       if (k.fn) k.fn(k.dur > 0 ? Math.min(1, k.t / k.dur) : 1, dt, k.t);
       if (done) k.end?.(); else keep.push(k);
     }
     this.tasks = keep.concat(this.tasks);
     this.layers = this.layers.filter(l => !l.dead);
-    for (const l of this.layers.slice()) if (l.active()) { const o = l.org || now; this.ctx = l.org || null; this.setDraw(o); l.update(dt, this); }
-    this.ctx = null; this.setDraw(now);
+    for (const l of this.layers.slice()) if (l.active()) { const o = l.org || now; this.ctx = l.org || null; this.quiet = !!l.quiet; this.setDraw(o); l.update(dt, this); }
+    this.ctx = null; this.quiet = false; this.setDraw(now);
     this.particles.update(dt);
 
     this.shakeAmt *= Math.pow(.015, dt);

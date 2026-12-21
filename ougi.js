@@ -8,6 +8,7 @@ import { MOVES, MOVE_NAMES, perform } from './src/moves.js';
 import { SHAPES } from './src/morph.js';
 import { CIRCLE_STYLES } from './src/circle.js';
 import './src/elements.js';
+import { sound } from './src/audio.js';
 
 const point = p => {
   if (p instanceof Element) { const r = p.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, 0]; }
@@ -20,14 +21,14 @@ const point = p => {
  * Cast any skill by name. Ranged skills (beam, dragon, missiles) fly from `from` to `to`;
  * the rest go off on `to`. Points are elements, [x, y] or {x, y} in viewport px.
  * o: { color, size, charge (seconds of wind-up, beam and nova), onImpact(at, i),
- *      cinematic: true | false | 'auto' (default: the cut-in plays for epic skills) }
+ *      cinematic: true | false | 'auto' (default: the cut-in plays for epic skills), muted: true to cast silently }
  */
 function cast(name, from, to, o = {}) {
   const S = getStage(), m = MOVES[name];
   if (!S || !m) return false;
   const opts = { color: m.color, charge: m.charge, ...o };
   const f = point(from), t = to == null ? f : point(to);
-  perform(S, name, f, t, { pal: palette(opts.color), u: S.u * (opts.size || 1), charge: opts.charge, onImpact: opts.onImpact }, opts.cinematic);
+  perform(S, name, f, t, { pal: palette(opts.color), u: S.u * (opts.size || 1), charge: opts.charge, onImpact: opts.onImpact, quiet: !!opts.muted }, opts.cinematic);
   return true;
 }
 
@@ -40,6 +41,8 @@ export const ougi = {
   colors: PALETTES,
   shapes: SHAPES,
   circles: CIRCLE_STYLES,
+  /** Sound effects: ougi.sound.enabled = false mutes everything; ougi.sound.volume is 0..1. Audio starts after the first click or key press. */
+  sound,
   flash(v = 1) { getStage()?.flash(v); },
   shake(px = 12) { getStage()?.shake(px); },
   wave(at, strength = 1) { const S = getStage(), p = point(at); S?.here(() => S.wave(p[0], p[1], strength)); },
@@ -50,7 +53,9 @@ export const ougi = {
    * anchor: 'page' (default) keeps effects where they were cast as the page scrolls; 'screen' pins them to the viewport.
    * Lower both when many effects play at once.
    */
-  configure({ shakePage, juice, density, exposure, anchor } = {}) {
+  configure({ shakePage, juice, density, exposure, anchor, sound: snd, volume } = {}) {
+    if (snd != null) sound.enabled = !!snd;
+    if (volume != null) sound.volume = volume;
     const S = getStage();
     if (!S) return;
     if (shakePage != null) S.config.shakePage = !!shakePage;

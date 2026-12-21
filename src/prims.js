@@ -1,5 +1,6 @@
 // Building blocks the skills are made of. Each one schedules itself on the stage timeline.
 
+import { sfx } from './audio.js';
 import { KIND } from './batch.js';
 import { rand, pick, lerp, easeOut, easeIn, randUnit } from './math.js';
 
@@ -22,6 +23,7 @@ export function shell(S, c, col, r0, r1, dur, { rim = 2, core = 0, I = 1.4 } = {
 }
 
 export function glowFlash(S, c, R, col, I, dur, { tilt = null, pow = 2.2 } = {}) {
+  if (I >= 1.1 && dur <= .5) sfx(S, 'hit', c[0]);
   S.add(dur, k => {
     const a = I * (1 - k);
     if (tilt == null) S.batch.billboard(c, R, R, 0, col, a, [pow], KIND.GLOW);
@@ -52,6 +54,7 @@ export function boltPts(a, b, disp = .22, iter = 6) {
 }
 
 export function bolt(S, a, b, col, { r = 3, glowR = 10, branches = 2, life = .16 } = {}) {
+  if (r > 1.2 || life > .2) sfx(S, 'crack', b[0]);
   const main = boltPts(a, b), paths = [[main, 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   for (let i = 0; i < branches; i++) {
     const s = main[(Math.random() * main.length * .75) | 0], len = L * rand(.15, .35);
@@ -72,6 +75,7 @@ export function bolt(S, a, b, col, { r = 3, glowR = 10, branches = 2, life = .16
 
 // A column of light rising from ground point g: radius r, height h (px), on a floor tipped by `tilt`.
 export function pillar(S, g, r, h, col, { dur = 1.6, rate = 6, I = .6, tilt = 1.26, u = 60, end } = {}) {
+  sfx(S, 'roar', Math.min(2.2, dur), g[0]);
   ring(S, g, col, r * 3.2, .6, { tilt });
   const st = Math.sin(tilt);
   S.add(dur, k => {
@@ -89,6 +93,7 @@ export function pillar(S, g, r, h, col, { dur = 1.6, rate = 6, I = .6, tilt = 1.
 
 // Manga focus lines rushing into a point for a moment.
 export function focusLines(S, c, col, R, dur = .3) {
+  sfx(S, 'slash', c[0]);
   const lines = Array.from({ length: 40 }, () => ({ a: rand(0, Math.PI * 2), r: rand(.45, .8), w: rand(.5, 2) }));
   S.add(dur, k => {
     const f = 1 - k;

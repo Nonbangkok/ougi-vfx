@@ -1,6 +1,7 @@
 // The ultimate skills. Every option bag `o` carries { pal, u, charge, onImpact }:
 // pal from palette(), u = px per effect unit, charge = seconds of wind-up (0 skips it).
 
+import { sfx, chargeHum } from './audio.js';
 import { KIND } from './batch.js';
 import { rand, pick, clamp, easeIn, planePoint } from './math.js';
 import { ring, shell, glowFlash, burst, bolt, pillar } from './prims.js';
@@ -12,10 +13,12 @@ const FLOOR = 1.26; // radians: a floor seen from a little above
 // Energy gathering around a point while a button is held. Set .level 0..1 each frame; call stop().
 export function chargeAura(S, getC, pal, u) {
   const L = {
-    level: 0, dead: false, ringT: 0, arcT: 0,
+    level: 0, dead: false, ringT: 0, arcT: 0, hum: undefined,
     active() { return !this.dead; },
     update(dt) {
       const c = getC(), k = this.level, P = S.particles;
+      if (this.hum === undefined && k > 0) this.hum = chargeHum(S, c[0]);
+      this.hum?.set(k);
       const n = Math.floor(dt * 1300 * k * S.density + Math.random());
       for (let i = 0; i < n; i++) P.orbitIn(c, rand(1, 3) * u * (.6 + .4 * k), { life: rand(.35, .75), size: rand(.04, .1) * u, color: pick(pal.sparks), turns: rand(.6, 1.4) });
       if (k > .15 && (this.ringT += dt) > .24) { this.ringT = 0; ring(S, c, pal.hi, rand(1.4, 2.2) * u * (.5 + .5 * k), .45, { grow: false, thick: .03 }); }
@@ -29,7 +32,7 @@ export function chargeAura(S, getC, pal, u) {
       S.batch.billboard(c, cr, cr, 0, pal.main, 1.2, [1.3, 1.2], KIND.SHELL);
       S.shake(k * k * 3);
     },
-    stop() { this.dead = true; },
+    stop() { this.dead = true; this.hum?.stop(); },
   };
   return S.addLayer(L);
 }
@@ -165,6 +168,7 @@ export function storm(S, at, o) {
 // ---- released too early ----
 export function fizzle(S, at, o) {
   const { pal, u } = o;
+  sfx(S, 'fizzle', at[0]);
   ring(S, at, pal.main, 1.2 * u, .35, { thick: .03, I: .6 });
   glowFlash(S, at, 1.2 * u, pal.deep, .6, .4);
   burst(S, at, 90, { speed: [.5 * u, 2.5 * u], colors: [pal.deep, pal.main], size: [.03 * u, .07 * u], life: [.3, .7], drag: .92, grav: -.5 * u });

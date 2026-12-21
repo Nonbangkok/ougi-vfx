@@ -6,6 +6,7 @@ import * as M from './skills2.js';
 import * as X from './skills3.js';
 import * as Y from './skills4.js';
 import * as Z from './skills5.js';
+import * as Q from './skills6.js';
 import { cutin } from './cinema.js';
 
 const at = fn => (S, from, to, o) => fn(S, to, o);
@@ -40,7 +41,7 @@ export const MOVES = {
   cannon: { cast: X.cannon, kanji: '波動砲', color: 'cyan', ranged: true, label: 'Hyper cannon', desc: 'A long charge into a screen-wide beam that keeps hammering.', epic: true },
   fireworks: { cast: X.fireworks, kanji: '花火', color: 'gold', label: 'Fireworks', desc: 'Fourteen rockets climb and burst in every colour.' },
   mandala: { cast: X.mandala, kanji: '曼荼羅', color: 'holy', label: 'Mandala', desc: 'Five circles of different styles stack up, lift and collapse into light.', epic: true },
-  ragnarok: { cast: X.ragnarok, kanji: '終焉', color: 'crimson', label: 'Ragnarok', desc: 'The finale: a meteor shower, a judgement blade and a supernova.', epic: true },
+  ragnarok: { cast: X.ragnarok, kanji: '終焉', color: 'crimson', label: 'Ragnarok', desc: 'The finale: a meteor shower, a judgement blade and a supernova.', epic: true, grand: true },
   halo: { cast: Y.halo, kanji: '千剣光輪', color: 'gold', label: 'Sword halo', desc: 'Eighteen blades form a halo in the sky and fire down one by one.', epic: true },
   comet: { cast: Y.comet, kanji: '彗星', color: 'frost', label: 'Comet', desc: 'A giant comet crosses the whole screen and leaves a burning crater.', epic: true },
   tsunami: { cast: Y.tsunami, kanji: '大津波', color: 'cyan', label: 'Tsunami', desc: 'A curling wall of water sweeps across the target.' },
@@ -52,7 +53,7 @@ export const MOVES = {
   timestop: { cast: Y.timestop, kanji: '時止', color: 'frost', label: 'Time stop', desc: 'A clock seizes the moment; when it shatters, every hit lands at once.', epic: true },
   lotus: { cast: Y.lotus, kanji: '蓮華', color: 'rose', label: 'Lotus', desc: 'A lotus of light blooms on the floor and releases a column of petals.' },
   prism: { cast: Y.prism, kanji: '虹光', color: 'holy', label: 'Prism', desc: 'A white beam strikes a crystal and splits into a sweeping rainbow.' },
-  genesis: { cast: Y.genesis, kanji: '創世', color: 'gold', label: 'Genesis', desc: 'The finale: a big bang, a galaxy, eight pillars of every colour, then creation.', epic: true },
+  genesis: { cast: Y.genesis, kanji: '創世', color: 'gold', label: 'Genesis', desc: 'The finale: a big bang, a galaxy, eight pillars of every colour, then creation.', epic: true, grand: true },
   crescent: { cast: Z.crescent, kanji: '三日月斬', color: 'frost', ranged: true, label: 'Crescent', desc: 'Three moon-shaped slashes fly in, then one huge one splits the screen.', epic: true },
   abyss: { cast: Z.abyss, kanji: '深淵', color: 'violet', label: 'Abyss', desc: 'Nine tentacles of light rise from a portal and crush the target.', epic: true },
   blizzard: { cast: Z.blizzard, kanji: '吹雪', color: 'frost', label: 'Blizzard', desc: 'A whirling snowstorm, then the target freezes into a crystal and shatters.' },
@@ -64,7 +65,19 @@ export const MOVES = {
   sunfall: { cast: Z.sunfall, kanji: '太陽墜', color: 'gold', label: 'Sunfall', desc: 'A sun is born above the target and slowly falls onto it.', epic: true },
   sanctuary: { cast: Z.sanctuary, kanji: '聖域', color: 'holy', label: 'Sanctuary', desc: 'A vast circle spreads under the target, six pillars rise, light descends.', epic: true },
   dimension: { cast: Z.dimension, kanji: '次元斬', color: 'violet', label: 'Dimension cut', desc: 'Three cuts split the whole screen, then space tears apart along them.', epic: true },
-  ougi: { cast: Z.ougi, kanji: '奥義・天地無双', color: 'gold', label: 'Ougi', desc: 'The finale this library is named after: dimension cuts, a sword halo and a falling sun.', epic: true },
+  ougi: { cast: Z.ougi, kanji: '奥義・天地無双', color: 'gold', label: 'Ougi', desc: 'The finale this library is named after: dimension cuts, a sword halo and a falling sun.', epic: true, grand: true },
+  quake: { cast: Q.quake, kanji: '地裂', color: 'ember', ranged: true, label: 'Earthsplitter', desc: 'The ground splits from the caster to the target and spikes erupt along the crack.' },
+  swordstorm: { cast: Q.swordstorm, kanji: '剣嵐', color: 'cyan', label: 'Sword storm', desc: 'Two dozen blades whirl round the target in a rising tornado, then stab inward.', epic: true },
+  kaleidoscope: { cast: Q.kaleidoscope, kanji: '万華鏡', color: 'rose', label: 'Kaleidoscope', desc: 'Mirrored rings of coloured geometry turn, bloom and collapse.', epic: true },
+  bloodmoon: { cast: Q.bloodmoon, kanji: '紅月', color: 'crimson', label: 'Blood moon', desc: 'A crimson moon rises and rains blades of red light.', epic: true },
+  gravity: { cast: Q.gravity, kanji: '重力崩', color: 'violet', label: 'Gravity crush', desc: 'Rings of force slam down on the target again and again.' },
+  lanterns: { cast: Q.lanterns, kanji: '灯籠流', color: 'ember', label: 'Lanterns', desc: 'Warm lanterns drift up into the sky, then fall as fire.' },
+  chakram: { cast: Q.chakram, kanji: '円月輪', color: 'jade', ranged: true, label: 'Chakram', desc: 'Three spinning ring blades are thrown, circle the target twice and return.' },
+  pulsar: { cast: Q.pulsar, kanji: '脈動星', color: 'frost', label: 'Pulsar', desc: 'A spinning star sweeps twin jets like a lighthouse and pulses shockwaves.', epic: true },
+  titan: { cast: Q.titan, kanji: '巨神掌', color: 'gold', label: 'Titan clap', desc: 'Two giant hands of light sweep in from the sides and clap on the target.', epic: true },
+  bloom: { cast: Q.bloom, kanji: '百花繚乱', color: 'jade', label: 'Hundred flowers', desc: 'A meadow of light flowers opens in a wave across the floor.' },
+  starlance: { cast: Q.starlance, kanji: '星槍', color: 'holy', ranged: true, label: 'Star lance', desc: 'A giant spear of light is hurled from the caster and pierces the ground.', epic: true },
+  shinra: { cast: Q.shinra, kanji: '森羅万象', color: 'holy', label: 'Shinra', desc: 'The grand finale: a kaleidoscope, a titan\'s clap, gravity and a lance from heaven.', epic: true, grand: true },
 };
 
 export const MOVE_NAMES = Object.keys(MOVES);
@@ -76,7 +89,7 @@ export function perform(S, name, from, to, o, cinematic = 'auto') {
   return S.here(() => {
   const m = MOVES[name];
   const want = cinematic === true || cinematic === 'on' || ((cinematic === 'auto' || cinematic == null) && m.epic);
-  const delay = want ? cutin(S, { title: m.kanji, sub: m.label, pal: o.pal }) : 0;
+  const delay = want ? cutin(S, { title: m.kanji, sub: m.label, pal: o.pal, grand: !!m.grand }) : 0;
   if (delay) S.after(delay, () => m.cast(S, from, to, o)); else m.cast(S, from, to, o);
-  });
+  }, !!o.quiet);
 }

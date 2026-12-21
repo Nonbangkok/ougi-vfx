@@ -96,7 +96,7 @@ void main() {
 
 const COMP_FS = `#version 300 es
 precision highp float;
-uniform sampler2D uScene, uBloom; uniform float uBloomStr, uCA, uFlash, uAspect, uExposure; uniform vec4 uWaves[4];
+uniform sampler2D uScene, uBloom; uniform float uBloomStr, uCA, uFlash, uAspect, uExposure; uniform vec4 uWaves[4], uRays[2];
 in vec2 vUv; out vec4 o;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 void main() {
@@ -109,7 +109,16 @@ void main() {
   vec2 c = uv - .5; vec2 off = c * uCA * (1. + length(c) * 3.) * 4.;
   vec3 s = vec3(texture(uScene, uv + off).r, texture(uScene, uv).g, texture(uScene, uv - off).b);
   vec3 b = vec3(texture(uBloom, uv + off).r, texture(uBloom, uv).g, texture(uBloom, uv - off).b);
-  vec3 col = aces((s + b * uBloomStr) * uExposure + uFlash);
+  // god rays: march toward each ray source through the scene's brightest pixels, so light streaks outward
+  vec3 g = vec3(0.);
+  for (int i = 0; i < 2; i++) {
+    vec4 r = uRays[i]; if (r.z <= .001) continue;
+    vec2 e = uv - r.xy, d = e * .7 / 28.; vec2 p = uv; float w = 1.; vec3 a = vec3(0.);
+    for (int j = 0; j < 28; j++) { p -= d; a += max(texture(uScene, p).rgb - .9, 0.) * w; w *= .94; }
+    e.x *= uAspect;
+    g += a * r.z / (12. * (1. + 4. * length(e)));
+  }
+  vec3 col = aces((s + b * uBloomStr + g) * uExposure + uFlash);
   col = max(col - .004, 0.) * 1.004; // keep the faint halo from greying the page
   o = vec4(pow(col, vec3(1. / 2.2)), 1.);
 }`;
@@ -158,6 +167,8 @@ export class Stage {
     this.layers = [];
     this.waves = [];
     this.waveData = new Float32Array(16);
+    this.rayList = [];
+    this.rayData = new Float32Array(8);
     this.cache = new Map();
     this.time = 0;
     this.shakeAmt = 0;
@@ -209,6 +220,15 @@ export class Stage {
     this.wake();
   }
 
+  /** God rays streaming out from (x, y) in viewport px. Two can run at once. */
+  rays(x, y, s = 1, dur = 1.2) {
+    s *= this.config.juice;
+    if (reduced() || s < .05) return;
+    this.rayList.push({ x: x / innerWidth, y: 1 - y / innerHeight, t: 0, dur, s });
+    if (this.rayList.length > 2) this.rayList.shift();
+    this.wake();
+  }
+
   wake() {
     if (!this.ok || this.running) return;
     if (!this.canvas.isConnected) document.documentElement.appendChild(this.canvas);
@@ -219,7 +239,7 @@ export class Stage {
   }
 
   isActive() {
-    return this.tasks.length > 0 || this.particles.alive > 0 || this.waves.length > 0 ||
+    return this.tasks.length > 0 || this.particles.alive > 0 || this.waves.length > 0 || this.rayList.length > 0 ||
       this.flashAmt > .005 || this.shakeAmt > .2 || this.layers.some(l => l.active());
   }
 
@@ -275,6 +295,9 @@ export class Stage {
     this.offset[0] = (Math.random() * 2 - 1) * s;
     this.offset[1] = (Math.random() * 2 - 1) * s;
     this.pageShake(this.offset[0], this.offset[1]);
+    this.rayList = this.rayList.filter(r => (r.t += dt) < r.dur);
+    this.rayData.fill(0);
+    this.rayList.forEach((r, i) => { const k = r.t / r.dur; this.rayData.set([r.x, r.y, r.s * Math.min(1, r.t * 12) * (1 - k) * (1 - k), 0], i * 4); });
     this.waves = this.waves.filter(w => (w.t += dt) < w.dur);
     this.waveData.fill(0);
     this.waves.forEach((w, i) => { const k = w.t / w.dur; this.waveData.set([w.x, w.y, easeOut(k) * .85, w.s * (1 - k)], i * 4); });
@@ -344,6 +367,7 @@ export class Stage {
       uExposure: this.config.exposure,
       uAspect: this.W / this.H,
       uWaves: this.waveData,
+      uRays: this.rayData,
     });
   }
 }

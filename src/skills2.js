@@ -20,6 +20,7 @@ export const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), ler
 export function boom(S, at, o, k = 1, i = 0) {
   const { pal, u } = o;
   S.wave(at[0], at[1], .8 * k, .8); S.flash(.8 * k); S.ca(.02 * k); S.shake(11 * k);
+  if (k >= 1.4) S.rays(at[0], at[1], .25 * k, .5 + .3 * k);
   shell(S, at, pal.main, .2 * u, 2 * u * k, .5, { rim: 2, core: .5, I: 1.1 });
   ring(S, at, pal.hi, 2.6 * u * k, .5, { tilt: FLOOR });
   glowFlash(S, at, 2.2 * u * k, pal.main, 1, .6);
@@ -281,7 +282,7 @@ export function sword(S, from, at, o) {
     draw(tipY, t > T - .6 ? (T - t) / .6 : 1);
     if (!landed && d >= 1) {
       landed = true;
-      S.flash(2); S.ca(.04); S.shake(32); S.wave(c[0], c[1], 1.7, 1.2);
+      S.flash(2); S.ca(.04); S.shake(32); S.wave(c[0], c[1], 1.7, 1.2); S.rays(c[0], c[1], 1, 1.6);
       S.after(.12, () => S.wave(c[0], c[1], .8, .9));
       shell(S, c, pal.main, .3 * u, 5 * u, .8, { rim: 2.2, I: 1 });
       ring(S, c, pal.hi, 9 * u, 1, { tilt: FLOOR, thick: .014 });

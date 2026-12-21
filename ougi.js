@@ -4,7 +4,7 @@
 
 import { getStage } from './src/stage.js';
 import { palette, PALETTES } from './src/palette.js';
-import { MOVES, MOVE_NAMES } from './src/moves.js';
+import { MOVES, MOVE_NAMES, perform } from './src/moves.js';
 import { SHAPES } from './src/morph.js';
 import { CIRCLE_STYLES } from './src/circle.js';
 import './src/elements.js';
@@ -19,14 +19,15 @@ const point = p => {
 /**
  * Cast any skill by name. Ranged skills (beam, dragon, missiles) fly from `from` to `to`;
  * the rest go off on `to`. Points are elements, [x, y] or {x, y} in viewport px.
- * o: { color, size, charge (seconds of wind-up, beam and nova), onImpact(at, i) }
+ * o: { color, size, charge (seconds of wind-up, beam and nova), onImpact(at, i),
+ *      cinematic: true | false | 'auto' (default: the cut-in plays for epic skills) }
  */
 function cast(name, from, to, o = {}) {
   const S = getStage(), m = MOVES[name];
   if (!S || !m) return false;
   const opts = { color: m.color, charge: m.charge, ...o };
   const f = point(from), t = to == null ? f : point(to);
-  m.cast(S, f, t, { pal: palette(opts.color), u: S.u * (opts.size || 1), charge: opts.charge, onImpact: opts.onImpact });
+  perform(S, name, f, t, { pal: palette(opts.color), u: S.u * (opts.size || 1), charge: opts.charge, onImpact: opts.onImpact }, opts.cinematic);
   return true;
 }
 

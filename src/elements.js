@@ -6,7 +6,7 @@ import { KIND } from './batch.js';
 import { rand, pick, clamp, easeOut, easeIO, planePoint, centerOf } from './math.js';
 import { ring, shell, burst, pillar } from './prims.js';
 import { chargeAura, fizzle } from './skills.js';
-import { MOVES } from './moves.js';
+import { MOVES, perform } from './moves.js';
 import { MagicCircle, glyphTextures } from './circle.js';
 import { MorphLayer, makeShape } from './morph.js';
 
@@ -141,7 +141,7 @@ class OugiUlt extends HTMLElement {
     if (S) {
       const o = { pal: this.pal, u: S.u * this.sizeK, charge: 0, onImpact };
       const m = MOVES[skill], away = [from[0] < innerWidth / 2 ? innerWidth * .85 : innerWidth * .15, from[1], 0];
-      m.cast(S, from, to || (m.ranged ? away : from), o);
+      perform(S, skill, from, to || (m.ranged ? away : from), o, this.getAttribute('cinematic') ?? 'auto');
     }
     this.dispatchEvent(new CustomEvent('ougi-cast', { bubbles: true, composed: true, detail: { skill, target: tEl } }));
   }

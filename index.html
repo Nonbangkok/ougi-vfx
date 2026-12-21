@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ougi VFX — ultimate effects for the web</title>
-<meta name="description" content="Gacha-game ultimate effects for the web: 30 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
+<meta name="description" content="Gacha-game ultimate effects for the web: 42 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -59,6 +59,8 @@ input[type=range] { width: 200px; accent-color: var(--gold); }
 .card { position: relative; height: 270px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(120% 90% at 50% 100%, #10101a, #08080d 70%); overflow: hidden; cursor: pointer; }
 .card:hover { border-color: #ffffff22; }
 .card.epic { border-color: #ffc86133; }
+.card.wide { grid-column: span 2; height: 380px; }
+@media (max-width: 600px) { .card.wide { grid-column: auto; height: 300px; } }
 .card h3 { position: absolute; left: 16px; top: 12px; margin: 0; font: 900 18px "Noto Serif JP", serif; pointer-events: none; }
 .card h3 small { display: block; font: 400 11px "JetBrains Mono", monospace; color: var(--dim); letter-spacing: .08em; margin-top: 2px; }
 .card .tag { position: absolute; right: 14px; top: 14px; font: 400 10px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
@@ -148,7 +150,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
   <div class="hero-copy">
     <div>
       <h1>Ougi <em>VFX</em></h1>
-      <div class="stats"><div><span id="nSkills">30</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
+      <div class="stats"><div><span id="nSkills">42</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
     </div>
     <p><b>Gacha-game ultimate effects for the web.</b> Charge-and-cast buttons, summoning circles and 80,000-particle morphs on one WebGL2 layer with HDR bloom and shockwaves. No dependencies, no build step. Click the particles.</p>
   </div>
@@ -172,7 +174,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
 
 <section class="sec" id="ult">
   <div class="head"><span class="no">03</span><h2>Ultimates <small id="ultCount"></small></h2>
-    <p>Now try them by hand. Hold a button to charge: energy spirals in, rings tighten, the button shakes. Let go once the bar is full to cast at the target. Let go early and it fizzles. Space and Enter work too.</p></div>
+    <p>Now try them by hand. Epic skills open with a cut-in: the page dims and the skill's name slams across the screen before it fires. Hold a button to charge: energy spirals in, rings tighten, the button shakes. Let go once the bar is full to cast at the target. Let go early and it fizzles. Space and Enter work too.</p></div>
   <div class="panel arena">
     <div class="casters" id="casters"></div>
     <div class="field">
@@ -184,11 +186,12 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
     <div class="bar-row" style="grid-column:1/-1">
       <div class="chips" id="ultColors"><span>colour</span></div>
       <div class="chips" id="ultCharge"><span>charge</span><button class="chip" data-ms="350">fast</button><button class="chip on" data-ms="900">normal</button><button class="chip" data-ms="1800">long</button><button class="chip" data-ms="0">instant</button></div>
+      <div class="chips" id="ultCine"><span>cut-in</span><button class="chip on" data-v="auto">epic only</button><button class="chip" data-v="on">always</button><button class="chip" data-v="off">off</button></div>
       <div class="chips" id="ultSize"><span>size</span><button class="chip" data-k=".6">small</button><button class="chip on" data-k="1">normal</button><button class="chip" data-k="1.5">huge</button></div>
     </div>
   </div>
-<pre><span class="c">&lt;!-- skill: any of the names above · color: a preset or #hex · charge in ms · size multiplies everything --&gt;</span>
-<span class="t">&lt;ougi-ult</span> <span class="a">skill</span>=<span class="s">"meteor"</span> <span class="a">target</span>=<span class="s">"#boss"</span> <span class="a">color</span>=<span class="s">"ember"</span> <span class="a">charge</span>=<span class="s">"900"</span><span class="t">&gt;</span>Hold · Meteor<span class="t">&lt;/ougi-ult&gt;</span></pre>
+<pre><span class="c">&lt;!-- skill: any of the names above · color: a preset or #hex · charge in ms · size multiplies everything · cinematic: auto | on | off --&gt;</span>
+<span class="t">&lt;ougi-ult</span> <span class="a">skill</span>=<span class="s">"meteor"</span> <span class="a">target</span>=<span class="s">"#boss"</span> <span class="a">color</span>=<span class="s">"ember"</span> <span class="a">charge</span>=<span class="s">"900"</span> <span class="a">cinematic</span>=<span class="s">"auto"</span><span class="t">&gt;</span>Hold · Meteor<span class="t">&lt;/ougi-ult&gt;</span></pre>
 </section>
 
 <section class="sec" id="summon">
@@ -252,7 +255,7 @@ ougi.skills  <span class="c">// every skill name · ougi.circles · ougi.shapes 
 <pre><span class="t">&lt;script</span> <span class="a">type</span>=<span class="s">"module"</span> <span class="a">src</span>=<span class="s">"ougi-vfx/ougi.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
   <table id="ref">
     <tr><th>Element</th><th>Attributes</th><th>Events and methods</th></tr>
-    <tr><td><code>&lt;ougi-ult&gt;</code></td><td><code>skill</code> <code>target</code> <code>color</code> <code>charge</code> (ms) <code>size</code> <code>disabled</code></td><td><code>ougi-cast</code>, <code>ougi-impact</code> (on the target) · <code>cast()</code></td></tr>
+    <tr><td><code>&lt;ougi-ult&gt;</code></td><td><code>skill</code> <code>target</code> <code>color</code> <code>charge</code> (ms) <code>size</code> <code>cinematic</code> <code>disabled</code></td><td><code>ougi-cast</code>, <code>ougi-impact</code> (on the target) · <code>cast()</code></td></tr>
     <tr><td><code>&lt;ougi-summon&gt;</code></td><td><code>value</code> <code>pattern</code> <code>color</code> <code>seed</code> <code>tilt</code> (deg) <code>inscription</code></td><td><code>ougi-summoned</code> · <code>summon()</code> <code>reroll()</code></td></tr>
     <tr><td><code>&lt;ougi-morph&gt;</code></td><td><code>shapes</code> <code>interval</code> (ms, 0 = manual) <code>count</code></td><td><code>morph(spec)</code> <code>next()</code></td></tr>
     <tr><td>skills</td><td colspan="2" id="refSkills"></td></tr>
@@ -293,20 +296,20 @@ $('#refSkills').innerHTML = code(ougi.skills); $('#refCircles').innerHTML = code
 $('#refShapes').innerHTML = code(ougi.shapes) + ' <code>text:…</code>'; $('#refColors').innerHTML = code(ougi.colors) + ' or any <code>#hex</code>';
 
 // ---- showcase: every skill in its own card, casting on a loop ----
-const DUR = { ragnarok: 9.5, supernova: 4.6, mandala: 4.4, cannon: 4.2, gate: 4, eclipse: 3.6, sakura: 3.6, inferno: 3.4, heal: 3.2, barrier: 3.6, tempest: 3.4, raijin: 3.4, glacier: 3.2, singularity: 3.2, arrows: 3.4, fireworks: 3.8, rift: 3.2 };
+const DUR = { genesis: 8.6, halo: 3.4, comet: 3.4, tsunami: 3, hydra: 3.6, aurora: 4.2, seraph: 3.8, volcano: 3.6, zodiac: 3.8, timestop: 3.8, lotus: 3.8, prism: 3.6, ragnarok: 9.5, supernova: 4.6, mandala: 4.4, cannon: 4.2, gate: 4, eclipse: 3.6, sakura: 3.6, inferno: 3.4, heal: 3.2, barrier: 3.6, tempest: 3.4, raijin: 3.4, glacier: 3.2, singularity: 3.2, arrows: 3.4, fireworks: 3.8, rift: 3.2 };
 const show = $('#show'), cards = [];
 let mode = 'wave', showPal = 'auto';
 $('#allCount').textContent = ougi.skills.length + ' skills';
 ougi.skills.forEach((name, i) => {
-  const m = MOVES[name], card = el('div', { className: 'card' + (m.epic ? ' epic' : ''), title: m.desc });
-  card.innerHTML = `<h3>${m.label}<small>${name}</small></h3>${m.epic ? '<span class="tag">epic</span>' : ''}<span class="src"></span><span class="dummy"></span><p>${m.desc}</p>`;
-  const c = { name, card, dummy: card.querySelector('.dummy'), src: card.querySelector('.src'), next: performance.now() + 400 + i * 330, visible: false };
+  const m = MOVES[name], wide = name === 'ragnarok' || name === 'genesis', card = el('div', { className: 'card' + (m.epic ? ' epic' : '') + (wide ? ' wide' : ''), title: m.desc });
+  card.innerHTML = `<h3>${m.label}<small>${name} · ${m.kanji}</small></h3>${m.epic ? '<span class="tag">epic</span>' : ''}<span class="src"></span><span class="dummy"></span><p>${m.desc}</p>`;
+  const c = { name, card, wide, dummy: card.querySelector('.dummy'), src: card.querySelector('.src'), next: performance.now() + 400 + i * 330, visible: false };
   c.dummy.addEventListener('ougi-impact', () => { c.dummy.classList.remove('hit'); void c.dummy.offsetWidth; c.dummy.classList.add('hit'); });
   card.addEventListener('click', () => fire(c));
   show.append(card); cards.push(c);
 });
 function fire(c) {
-  const o = { size: .36, onImpact: () => c.dummy.dispatchEvent(new CustomEvent('ougi-impact')) };
+  const o = { size: c.wide ? .5 : .36, cinematic: false, onImpact: () => c.dummy.dispatchEvent(new CustomEvent('ougi-impact')) };
   if (showPal !== 'auto') o.color = showPal;
   if (MOVES[c.name].ranged) ougi[c.name](c.src, c.dummy, o); else ougi[c.name](c.dummy, o);
   c.next = performance.now() + ((DUR[c.name] || 2.8) + 1.4) * 1000;
@@ -330,9 +333,9 @@ chipRow($('#showColor'), ['auto', ...ougi.colors], v => { showPal = v; }, { dot:
 // While a showcase area is on screen, turn the camera juice down so many effects can share the screen.
 const busy = new Set();
 const calm = new IntersectionObserver(es => {
-  es.forEach(e => e.isIntersecting ? busy.add(e.target) : busy.delete(e.target));
+  es.forEach(e => e.isIntersecting && e.intersectionRatio > 0 ? busy.add(e.target) : busy.delete(e.target));
   ougi.configure(busy.size ? { juice: .2, density: .4, exposure: .55 } : { juice: 1, density: 1, exposure: 1 });
-});
+}, { rootMargin: '-120px 0px' });
 ['#all', '#wall', '#shapesAll'].forEach(s => calm.observe($(s)));
 
 // ---- every morph shape at once ----
@@ -355,6 +358,7 @@ for (const name of ougi.skills) {
 const ults = () => casters.querySelectorAll('ougi-ult');
 chipRow($('#ultColors'), ['auto', ...ougi.colors], v => ults().forEach(u => v === 'auto' ? u.removeAttribute('color') : u.setAttribute('color', v)), { dot: true, on: 'auto' });
 single($('#ultCharge'), b => ults().forEach(u => u.setAttribute('charge', b.dataset.ms)));
+single($('#ultCine'), b => ults().forEach(u => u.setAttribute('cinematic', b.dataset.v)));
 single($('#ultSize'), b => ults().forEach(u => u.setAttribute('size', b.dataset.k)));
 let life = 100;
 boss.addEventListener('ougi-impact', e => {

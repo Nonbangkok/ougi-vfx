@@ -2,9 +2,9 @@
 
 Gacha-game ultimate effects for the web. *Ougi* (奥義) is a fighter's secret finishing move.
 
-**30 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
+**42 skills · 13 summoning circle styles · 18 morph shapes plus any text · 9 colour presets plus any hex.**
 
-Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a supernova, a phoenix or a heaven gate hits its target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
+Hold a button and energy spirals into it, rings tighten and the button shakes. Let go and a meteor, a dragon of light, a supernova, a halo of swords or the birth of a galaxy hits its target, the screen ripples with a shockwave and thousands of sparks spray off the hit. Magic circles draw themselves line by line as a progress value rises, then lift apart and summon. A cloud of tens of thousands of points bursts and re-forms as a phoenix, a black hole, a butterfly or your own words, with a lens-like depth of field.
 
 The [gallery](https://nonbangkok.github.io/ougi-vfx/) plays every skill, circle and shape at once, each on its own loop.
 
@@ -52,8 +52,22 @@ Everything draws on one full-viewport WebGL2 canvas over your page: HDR colour, 
 | `fireworks` | gold | Fourteen rockets climb and burst in every colour. |
 | `mandala` | holy | Five circles of different styles stack up, lift and collapse into light. *Epic.* |
 | `ragnarok` | crimson | The finale: a meteor shower, a judgement blade and a supernova. *Epic.* |
+| `halo` | gold | Eighteen blades form a halo in the sky and fire down one by one. *Epic.* |
+| `comet` | frost | A giant comet crosses the whole screen and leaves a burning crater. *Epic.* |
+| `tsunami` | cyan | A curling wall of water sweeps across the target. |
+| `hydra` | jade | Three serpents of light spiral out of a circle and dive in turn. *Epic.* |
+| `aurora` | jade | Curtains of northern lights, then a rain of forty light needles. |
+| `seraph` | holy | Wings of light unfold behind the target, then a cross of light. *Epic.* |
+| `volcano` | ember | The floor cracks, erupts and rains twelve lava bombs. *Epic.* |
+| `zodiac` | violet | Twelve stars join into a constellation and fire into its heart. |
+| `timestop` | frost | A clock seizes the moment; when it shatters, every hit lands at once. *Epic.* |
+| `lotus` | rose | A lotus of light blooms on the floor and releases a column of petals. |
+| `prism` | holy | A white beam strikes a crystal and splits into a sweeping rainbow. |
+| `genesis` | gold | The finale: a big bang, a galaxy, eight pillars of every colour, then creation. *Epic.* |
 
 Ranged skills fly from the caster to the target; the rest go off on the target.
+
+**Cut-ins.** Epic skills open with a gacha-style cut-in: the page dims, a slanted band with the skill's kanji name (超新星, 鳳凰, 創世 …) slams across the screen while speed lines rush in, then the skill fires into the dark. Set `cinematic="on"` or `"off"` on `<ougi-ult>`, or pass `cinematic: true | false` to the script API; the default, `auto`, plays it for epic skills only. Every move's kanji name is in `MOVES[name].kanji`.
 
 **Colours:** `cyan` `gold` `violet` `crimson` `jade` `rose` `ember` `frost` `holy`, or any `#hex`.
 
@@ -70,6 +84,7 @@ A button you hold to charge. Release when the bar is full to cast; release early
 | `color` | per skill | a preset or `#hex` |
 | `charge` | `900` | ms to fully charge. `0` casts on press. |
 | `size` | `1` | scales the whole effect |
+| `cinematic` | `auto` | `on`, `off` or `auto` (cut-in for epic skills only) |
 | `disabled` | — | |
 
 Events: `ougi-cast` on the button; `ougi-impact` on the target each time it is hit (`detail: { skill, at, index }`). Method: `cast()` fires without the hold.
@@ -120,7 +135,7 @@ ougi.configure({ juice: .2, density: .4, exposure: .55 }); // tone everything do
 ougi.supported;                                       // false without WebGL2
 ```
 
-Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `color`, `size`, `charge` (seconds of wind-up for `beam` and `nova`, `0` to skip) and `onImpact`.
+Points can be elements, `[x, y]` or `{ x, y }` in viewport pixels. Options: `color`, `size`, `charge` (seconds of wind-up for `beam` and `nova`, `0` to skip), `cinematic` and `onImpact`.
 
 ## Notes
 
@@ -142,13 +157,15 @@ python3 -m http.server 8000     # from this folder
 
 ```
 ougi.js          entry: registers the elements, exports the ougi API
-src/stage.js     the shared canvas: timeline, bloom, shockwaves, render loop
+src/stage.js     the shared canvas: timeline, bloom, shockwaves, god rays, render loop
 src/batch.js     per-frame quads, rings, shells and tapered energy ribbons
 src/particles.js spark simulation
 src/prims.js     rings, shells, bursts, lightning, light pillars
 src/skills.js    beam, nova, pillars, storm and the charge aura
 src/skills2.js   fourteen more skills, meteor to orb
-src/skills3.js   the twelve epic skills, supernova to ragnarok
+src/skills3.js   twelve epic skills, supernova to ragnarok
+src/skills4.js   twelve more, halo to genesis
+src/cinema.js    the cut-in: page dim, name band and speed lines
 src/moves.js     every skill by name with its defaults
 src/sprites.js   star, petal, cross and hex-shield textures
 src/circle.js    the thirteen magic-circle styles

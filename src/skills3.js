@@ -25,18 +25,18 @@ export function supernova(S, from, at, o) {
     if ((pullT += dt) > .3) { pullT = 0; ring(S, c, pal.hi, rand(5, 7) * u, .35, { grow: false, thick: .02 }); S.wave(c[0], c[1], -.4, .5); }
     S.shake(2 + k * 8);
   }, () => {
-    S.flash(2.4); S.ca(.06); S.shake(40); S.wave(c[0], c[1], 2, 1.3);
+    S.flash(1.6); S.ca(.05); S.shake(40); S.wave(c[0], c[1], 2, 1.3); S.rays(c[0], c[1], 1.1, 2);
     S.after(.18, () => { S.wave(c[0], c[1], 1.2, 1.2); S.flash(1.2); });
     S.after(.4, () => S.wave(c[0], c[1], .8, 1));
-    shell(S, c, WHITE, .3 * u, 5 * u, .7, { rim: 1.6, core: .8, I: 1.2 });
-    shell(S, c, pal.main, .5 * u, 10 * u, 1.4, { rim: 2.6, I: .8 });
+    shell(S, c, WHITE, .3 * u, 3.2 * u, .55, { rim: 1.6, core: .5, I: .85 });
+    shell(S, c, pal.main, .5 * u, 10 * u, 1.4, { rim: 2.6, I: .55 });
     const cols = pal.sparks.concat([WHITE, pal.hi]);
     for (let i = 0; i < 6; i++) S.after(i * .09, () => {
       const t = rand(-.6, .6) + (i % 2 ? FLOOR : 0);
       ring(S, c, cols[i % cols.length], (5 + i * 1.6) * u, 1 + i * .1, { tilt: i % 3 === 2 ? null : t, thick: .015 });
     });
-    burst(S, c, 5500, { speed: [3 * u, 24 * u], colors: cols, size: [.04 * u, .13 * u], life: [.6, 2], drag: .955 });
-    burst(S, c, 900, { speed: [.5 * u, 4 * u], colors: [pal.deep, pal.main], size: [.18 * u, .4 * u], life: [1.6, 3], drag: .97 });
+    burst(S, c, 4000, { speed: [3 * u, 24 * u], colors: cols, size: [.04 * u, .1 * u], life: [.6, 2], drag: .955 });
+    burst(S, c, 250, { speed: [.5 * u, 4 * u], colors: [pal.deep, pal.main], size: [.12 * u, .25 * u], life: [1.4, 2.6], drag: .97 });
     S.add(3, k => {
       const a = 1 - easeIn(k);
       B.billboard(c, (5 + k * 3) * u, (5 + k * 3) * u, 0, pal.deep, .35 * a, [1.8], KIND.GLOW);
@@ -105,6 +105,7 @@ export function raijin(S, from, at, o) {
     o.onImpact?.(c, i);
   });
   S.after(.9, () => {
+    S.rays(c[0], c[1], 1, 1.4);
     pillar(S, c, 1 * u, Math.max(6 * u, c[1] - sky), pal.main, { dur: 1.1, rate: 10, I: .6, u });
     ring(S, c, pal.hi, 9 * u, .9, { tilt: FLOOR, thick: .015 });
     for (let i = 0; i < 12; i++) {
@@ -325,7 +326,7 @@ export function mandala(S, from, at, o) {
     S.shake(1 + t * 2);
   }, () => layers.forEach(L => L.mc.dispose()));
   S.after(2.75, () => {
-    S.flash(2.2); S.ca(.05); S.shake(34); S.wave(c[0], c[1], 1.8, 1.2);
+    S.flash(2.2); S.ca(.05); S.shake(34); S.wave(c[0], c[1], 1.8, 1.2); S.rays(c[0], c[1], 1.2, 2);
     S.after(.15, () => S.wave(c[0], c[1], 1, 1));
     pillar(S, c, 1.6 * u, Math.max(8 * u, c[1] + 2 * u), pal.main, { dur: 1.8, rate: 20, I: .45, u });
     shell(S, c, pal.main, .4 * u, 8 * u, 1.2, { rim: 2.4, I: .9 });

@@ -127,7 +127,7 @@ class OugiUlt extends HTMLElement {
     if (lv >= 1) this.cast();
     else {
       const S = getStage();
-      if (S && lv > .08) fizzle(S, centerOf(this.btn), { pal: this.pal, u: S.u * .7 * this.sizeK });
+      if (S && lv > .08) S.here(() => fizzle(S, centerOf(this.btn), { pal: this.pal, u: S.u * .7 * this.sizeK }));
     }
   }
 
@@ -258,7 +258,7 @@ class OugiSummon extends HTMLElement {
     if (!S || this.busy || !this.circle) return;
     this.busy = true;
     S.add(.9, k => { this.lift = easeOut(k); });
-    S.after(1, () => {
+    S.after(1, () => S.here(() => {
       const { c, R } = this.geometry(), tilt = this.tilt, pal = this.pal, u = R / 3.2;
       S.flash(1.4); S.ca(.025); S.shake(14); S.wave(c[0], c[1], 1.4, 1.1);
       this.boost = 6;
@@ -273,7 +273,7 @@ class OugiSummon extends HTMLElement {
       }
       for (let i = 0; i < 24; i++) this.glyph(c, R, tilt, pal, rand(2.5, 4.5));
       this.dispatchEvent(new CustomEvent('ougi-summoned', { bubbles: true, composed: true }));
-    });
+    }));
     S.after(3.4, () => S.add(1.1, k => { this.lift = 1 - easeIO(k); }, () => { this.busy = false; }));
   }
 }

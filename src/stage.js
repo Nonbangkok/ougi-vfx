@@ -178,7 +178,14 @@ export class Stage {
     this.bloomStr = .18;
     // juice scales flash, shake, shockwaves and colour fringing; density scales particle counts;
     // exposure scales the whole layer's brightness.
-    this.config = { shakePage: false, juice: 1, density: 1, exposure: 1 };
+    // anchor: 'page' keeps each effect where it was cast as the page scrolls; 'screen' pins it to the viewport.
+    this.config = { shakePage: false, juice: 1, density: 1, exposure: 1, anchor: 'page' };
+    // Positions are stored in page px. Each task remembers the scroll position it was created at (its
+    // origin), so skill code can keep working in plain viewport px; the render subtracts the live scroll.
+    this.ctx = null;
+    this.liveNext = false;
+    this.view = [0, 0];
+    this.drawOrg = [0, 0];
     this.running = false;
     this.dirty = true;
     this.tick = this.tick.bind(this);
@@ -203,9 +210,19 @@ export class Stage {
   deleteTexture(t) { this.gl.deleteTexture(t); }
 
   // ---- timeline ----
-  add(dur, fn, end) { this.tasks.push({ t: 0, dur, fn, end }); this.wake(); }
+  add(dur, fn, end) {
+    const k = { t: 0, dur, fn, end, org: this.liveNext ? null : this.ctx || this.scrollNow() };
+    this.tasks.push(k); this.wake(); return k;
+  }
+  /** Current scroll, or [0, 0] when effects are pinned to the screen. */
+  scrollNow() { return this.config.anchor === 'screen' ? [0, 0] : [scrollX, scrollY]; }
+  /** Run fn with everything it creates anchored to the page at the current scroll position. */
+  here(fn) { const o = this.scrollNow(), prev = this.ctx; this.ctx = o; this.setDraw(o); try { return fn(); } finally { this.ctx = prev; } }
+  /** Run fn with the tasks it adds following the screen instead (cut-in lines, a charge aura on a live button). */
+  live(fn) { this.liveNext = true; try { return fn(); } finally { this.liveNext = false; } }
+  setDraw(o) { this.drawOrg = o; this.batch.ox = o[0]; this.batch.oy = o[1]; this.particles.ox = o[0]; this.particles.oy = o[1]; }
   after(d, fn) { this.add(d, null, fn); }
-  addLayer(l) { this.layers.push(l); this.wake(); return l; }
+  addLayer(l) { if (l.org === undefined) l.org = this.liveNext ? null : this.ctx; this.layers.push(l); this.wake(); return l; }
 
   // ---- camera juice ----
   get density() { return (reduced() ? .33 : 1) * this.config.density; }
@@ -215,7 +232,7 @@ export class Stage {
   wave(x, y, s = 1, dur = .9) {
     s *= this.config.juice;
     if (reduced() || Math.abs(s) < .05) return;
-    this.waves.push({ x: x / innerWidth, y: 1 - y / innerHeight, t: 0, dur, s });
+    this.waves.push({ x: x + this.drawOrg[0], y: y + this.drawOrg[1], t: 0, dur, s });
     if (this.waves.length > 4) this.waves.shift();
     this.wake();
   }
@@ -224,7 +241,7 @@ export class Stage {
   rays(x, y, s = 1, dur = 1.2) {
     s *= this.config.juice;
     if (reduced() || s < .05) return;
-    this.rayList.push({ x: x / innerWidth, y: 1 - y / innerHeight, t: 0, dur, s });
+    this.rayList.push({ x: x + this.drawOrg[0], y: y + this.drawOrg[1], t: 0, dur, s });
     if (this.rayList.length > 2) this.rayList.shift();
     this.wake();
   }
@@ -274,18 +291,22 @@ export class Stage {
   }
 
   update(dt) {
+    const now = this.scrollNow();
     this.batch.reset();
     const list = this.tasks, keep = [];
     this.tasks = [];
     for (const k of list) {
       k.t += dt;
       const done = k.t >= k.dur;
+      const o = k.org || now;
+      this.ctx = o; this.setDraw(o);
       if (k.fn) k.fn(k.dur > 0 ? Math.min(1, k.t / k.dur) : 1, dt, k.t);
       if (done) k.end?.(); else keep.push(k);
     }
     this.tasks = keep.concat(this.tasks);
     this.layers = this.layers.filter(l => !l.dead);
-    for (const l of this.layers.slice()) if (l.active()) l.update(dt, this);
+    for (const l of this.layers.slice()) if (l.active()) { const o = l.org || now; this.ctx = l.org || null; this.setDraw(o); l.update(dt, this); }
+    this.ctx = null; this.setDraw(now);
     this.particles.update(dt);
 
     this.shakeAmt *= Math.pow(.015, dt);
@@ -297,10 +318,11 @@ export class Stage {
     this.pageShake(this.offset[0], this.offset[1]);
     this.rayList = this.rayList.filter(r => (r.t += dt) < r.dur);
     this.rayData.fill(0);
-    this.rayList.forEach((r, i) => { const k = r.t / r.dur; this.rayData.set([r.x, r.y, r.s * Math.min(1, r.t * 12) * (1 - k) * (1 - k), 0], i * 4); });
+    const uvX = x => (x - now[0]) / innerWidth, uvY = y => 1 - (y - now[1]) / innerHeight;
+    this.rayList.forEach((r, i) => { const k = r.t / r.dur; this.rayData.set([uvX(r.x), uvY(r.y), r.s * Math.min(1, r.t * 12) * (1 - k) * (1 - k), 0], i * 4); });
     this.waves = this.waves.filter(w => (w.t += dt) < w.dur);
     this.waveData.fill(0);
-    this.waves.forEach((w, i) => { const k = w.t / w.dur; this.waveData.set([w.x, w.y, easeOut(k) * .85, w.s * (1 - k)], i * 4); });
+    this.waves.forEach((w, i) => { const k = w.t / w.dur; this.waveData.set([uvX(w.x), uvY(w.y), easeOut(k) * .85, w.s * (1 - k)], i * 4); });
   }
 
   pageShake(x, y) {
@@ -313,7 +335,7 @@ export class Stage {
     gl.useProgram(pr.p);
     gl.uniform2f(u.uRes ?? null, this.W, this.H);
     gl.uniform1f(u.uF ?? null, this.F);
-    gl.uniform2f(u.uOff ?? null, this.offset[0], this.offset[1]);
+    gl.uniform2f(u.uOff ?? null, this.offset[0] - this.view[0], this.offset[1] - this.view[1]);
     gl.uniform1f(u.uScale ?? null, this.scale);
     gl.uniform1f(u.uTime ?? null, this.time);
   }
@@ -337,6 +359,7 @@ export class Stage {
   }
 
   render() {
+    this.view = this.scrollNow();
     const gl = this.gl, sc = this.scene, L = this.levels;
     gl.bindFramebuffer(gl.FRAMEBUFFER, sc.fbo);
     gl.viewport(0, 0, sc.w, sc.h);

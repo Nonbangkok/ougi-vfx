@@ -5,6 +5,7 @@ import { beam, nova, pillars, storm } from './skills.js';
 import * as M from './skills2.js';
 import * as X from './skills3.js';
 import * as Y from './skills4.js';
+import * as Z from './skills5.js';
 import { cutin } from './cinema.js';
 
 const at = fn => (S, from, to, o) => fn(S, to, o);
@@ -52,6 +53,18 @@ export const MOVES = {
   lotus: { cast: Y.lotus, kanji: '蓮華', color: 'rose', label: 'Lotus', desc: 'A lotus of light blooms on the floor and releases a column of petals.' },
   prism: { cast: Y.prism, kanji: '虹光', color: 'holy', label: 'Prism', desc: 'A white beam strikes a crystal and splits into a sweeping rainbow.' },
   genesis: { cast: Y.genesis, kanji: '創世', color: 'gold', label: 'Genesis', desc: 'The finale: a big bang, a galaxy, eight pillars of every colour, then creation.', epic: true },
+  crescent: { cast: Z.crescent, kanji: '三日月斬', color: 'frost', ranged: true, label: 'Crescent', desc: 'Three moon-shaped slashes fly in, then one huge one splits the screen.', epic: true },
+  abyss: { cast: Z.abyss, kanji: '深淵', color: 'violet', label: 'Abyss', desc: 'Nine tentacles of light rise from a portal and crush the target.', epic: true },
+  blizzard: { cast: Z.blizzard, kanji: '吹雪', color: 'frost', label: 'Blizzard', desc: 'A whirling snowstorm, then the target freezes into a crystal and shatters.' },
+  rainbow: { cast: Z.rainbow, kanji: '虹橋', color: 'holy', ranged: true, label: 'Rainbow bridge', desc: 'A rainbow arcs from the caster to the target and stars ride it down.' },
+  nebula: { cast: Z.nebula, kanji: '星雲', color: 'violet', label: 'Nebula', desc: 'Clouds of coloured gas swirl, stars are born, then it all collapses.', epic: true },
+  satellite: { cast: Z.satellite, kanji: '衛星砲', color: 'cyan', label: 'Orbital strike', desc: 'A reticle locks on, then a beam falls from orbit.', epic: true },
+  cage: { cast: Z.cage, kanji: '光獄', color: 'gold', label: 'Light cage', desc: 'Twelve bars of light slam down around the target, then the cage implodes.' },
+  foxfire: { cast: Z.foxfire, kanji: '狐火', color: 'cyan', ranged: true, label: 'Foxfire', desc: 'Nine spirit flames gather round the caster and dart in one by one.' },
+  sunfall: { cast: Z.sunfall, kanji: '太陽墜', color: 'gold', label: 'Sunfall', desc: 'A sun is born above the target and slowly falls onto it.', epic: true },
+  sanctuary: { cast: Z.sanctuary, kanji: '聖域', color: 'holy', label: 'Sanctuary', desc: 'A vast circle spreads under the target, six pillars rise, light descends.', epic: true },
+  dimension: { cast: Z.dimension, kanji: '次元斬', color: 'violet', label: 'Dimension cut', desc: 'Three cuts split the whole screen, then space tears apart along them.', epic: true },
+  ougi: { cast: Z.ougi, kanji: '奥義・天地無双', color: 'gold', label: 'Ougi', desc: 'The finale this library is named after: dimension cuts, a sword halo and a falling sun.', epic: true },
 };
 
 export const MOVE_NAMES = Object.keys(MOVES);
@@ -60,8 +73,10 @@ export const MOVE_NAMES = Object.keys(MOVES);
  * Fire a move, with the cut-in first when asked. cinematic: true, false, or 'auto' (epic moves only).
  */
 export function perform(S, name, from, to, o, cinematic = 'auto') {
+  return S.here(() => {
   const m = MOVES[name];
   const want = cinematic === true || cinematic === 'on' || ((cinematic === 'auto' || cinematic == null) && m.epic);
   const delay = want ? cutin(S, { title: m.kanji, sub: m.label, pal: o.pal }) : 0;
   if (delay) S.after(delay, () => m.cast(S, from, to, o)); else m.cast(S, from, to, o);
+  });
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ougi VFX — ultimate effects for the web</title>
-<meta name="description" content="Gacha-game ultimate effects for the web: 42 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
+<meta name="description" content="Gacha-game ultimate effects for the web: 54 charge-and-cast skills, 13 summoning circle styles and 18 morphing particle shapes on one WebGL2 layer. No dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&family=Zen+Kaku+Gothic+New:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -55,7 +55,7 @@ input[type=range] { width: 200px; accent-color: var(--gold); }
 
 /* showcase */
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 18px; }
-.show { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.show { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-auto-flow: dense; gap: 14px; }
 .card { position: relative; height: 270px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(120% 90% at 50% 100%, #10101a, #08080d 70%); overflow: hidden; cursor: pointer; }
 .card:hover { border-color: #ffffff22; }
 .card.epic { border-color: #ffc86133; }
@@ -150,7 +150,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 120px clamp(18px, 4vw, 48px
   <div class="hero-copy">
     <div>
       <h1>Ougi <em>VFX</em></h1>
-      <div class="stats"><div><span id="nSkills">42</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
+      <div class="stats"><div><span id="nSkills">54</span><small>skills</small></div><div><span id="nCircles">13</span><small>circles</small></div><div><span id="nShapes">18</span><small>shapes</small></div><div><span id="nColors">9</span><small>colours</small></div></div>
     </div>
     <p><b>Gacha-game ultimate effects for the web.</b> Charge-and-cast buttons, summoning circles and 80,000-particle morphs on one WebGL2 layer with HDR bloom and shockwaves. No dependencies, no build step. Click the particles.</p>
   </div>
@@ -296,12 +296,12 @@ $('#refSkills').innerHTML = code(ougi.skills); $('#refCircles').innerHTML = code
 $('#refShapes').innerHTML = code(ougi.shapes) + ' <code>text:…</code>'; $('#refColors').innerHTML = code(ougi.colors) + ' or any <code>#hex</code>';
 
 // ---- showcase: every skill in its own card, casting on a loop ----
-const DUR = { genesis: 8.6, halo: 3.4, comet: 3.4, tsunami: 3, hydra: 3.6, aurora: 4.2, seraph: 3.8, volcano: 3.6, zodiac: 3.8, timestop: 3.8, lotus: 3.8, prism: 3.6, ragnarok: 9.5, supernova: 4.6, mandala: 4.4, cannon: 4.2, gate: 4, eclipse: 3.6, sakura: 3.6, inferno: 3.4, heal: 3.2, barrier: 3.6, tempest: 3.4, raijin: 3.4, glacier: 3.2, singularity: 3.2, arrows: 3.4, fireworks: 3.8, rift: 3.2 };
+const DUR = { ougi: 9.2, crescent: 3, abyss: 3.8, blizzard: 4.6, rainbow: 3.4, nebula: 4, satellite: 4, cage: 3.6, foxfire: 3.8, sunfall: 4.2, sanctuary: 4.2, dimension: 3.6, genesis: 8.6, halo: 3.4, comet: 3.4, tsunami: 3, hydra: 3.6, aurora: 4.2, seraph: 3.8, volcano: 3.6, zodiac: 3.8, timestop: 3.8, lotus: 3.8, prism: 3.6, ragnarok: 9.5, supernova: 4.6, mandala: 4.4, cannon: 4.2, gate: 4, eclipse: 3.6, sakura: 3.6, inferno: 3.4, heal: 3.2, barrier: 3.6, tempest: 3.4, raijin: 3.4, glacier: 3.2, singularity: 3.2, arrows: 3.4, fireworks: 3.8, rift: 3.2 };
 const show = $('#show'), cards = [];
 let mode = 'wave', showPal = 'auto';
 $('#allCount').textContent = ougi.skills.length + ' skills';
 ougi.skills.forEach((name, i) => {
-  const m = MOVES[name], wide = name === 'ragnarok' || name === 'genesis', card = el('div', { className: 'card' + (m.epic ? ' epic' : '') + (wide ? ' wide' : ''), title: m.desc });
+  const m = MOVES[name], wide = name === 'ragnarok' || name === 'genesis' || name === 'ougi', card = el('div', { className: 'card' + (m.epic ? ' epic' : '') + (wide ? ' wide' : ''), title: m.desc });
   card.innerHTML = `<h3>${m.label}<small>${name} · ${m.kanji}</small></h3>${m.epic ? '<span class="tag">epic</span>' : ''}<span class="src"></span><span class="dummy"></span><p>${m.desc}</p>`;
   const c = { name, card, wide, dummy: card.querySelector('.dummy'), src: card.querySelector('.src'), next: performance.now() + 400 + i * 330, visible: false };
   c.dummy.addEventListener('ougi-impact', () => { c.dummy.classList.remove('hit'); void c.dummy.offsetWidth; c.dummy.classList.add('hit'); });

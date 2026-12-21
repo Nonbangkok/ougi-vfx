@@ -37,11 +37,13 @@ export class Particles {
   }
 
   // Positions in px, velocities in px/s, gravity in px/s² (positive falls down the screen).
+  // ox, oy: the page offset added to every new particle (see Stage.setDraw).
+  ox = 0; oy = 0;
   emit(x, y, z, vx, vy, vz, { life = 1, size = 6, color = WHITE, drag = .96, grav = 0, alpha = 1 } = {}) {
     const i = this.i;
     this.i = (i + 1) % this.N;
     const j = i * 3;
-    this.pos[j] = x; this.pos[j + 1] = y; this.pos[j + 2] = z;
+    this.pos[j] = x + this.ox; this.pos[j + 1] = y + this.oy; this.pos[j + 2] = z;
     this.vel[j] = vx; this.vel[j + 1] = vy; this.vel[j + 2] = vz;
     this.col[j] = color[0]; this.col[j + 1] = color[1]; this.col[j + 2] = color[2];
     this.size[i] = this.s0[i] = size;
@@ -61,7 +63,7 @@ export class Particles {
     const l = Math.hypot(...e1) || 1;
     e1 = e1.map(v => v / l);
     const e2 = [u[1] * e1[2] - u[2] * e1[1], u[2] * e1[0] - u[0] * e1[2], u[0] * e1[1] - u[1] * e1[0]];
-    this.orb.set([c[0], c[1], c[2], e1[0], e1[1], e1[2], e2[0], e2[1], e2[2], r0, Math.random() * 6.283, turns * 6.283], i * 12);
+    this.orb.set([c[0] + this.ox, c[1] + this.oy, c[2], e1[0], e1[1], e1[2], e2[0], e2[1], e2[2], r0, Math.random() * 6.283, turns * 6.283], i * 12);
   }
 
   update(dt) {

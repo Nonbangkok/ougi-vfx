@@ -228,7 +228,7 @@ export class MorphLayer {
     gl.uniform1f(u.uKick ?? null, this.kick);
     gl.uniform1f(u.uUnit ?? null, unit);
     gl.uniform1f(u.uGain ?? null, clamp(Math.pow(90000 / this.N, .7), .3, 4));
-    gl.uniform3f(u.uCenter ?? null, r.left + r.width / 2, r.top + r.height / 2, 0);
+    gl.uniform3f(u.uCenter ?? null, r.left + r.width / 2 + S.view[0], r.top + r.height / 2 + S.view[1], 0);
     gl.uniform2f(u.uRot ?? null, this.yaw, this.pitch);
     gl.bindVertexArray(this.vao);
     gl.drawArrays(gl.POINTS, 0, this.N);

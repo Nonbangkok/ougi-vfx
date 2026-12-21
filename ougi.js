@@ -42,20 +42,22 @@ export const ougi = {
   circles: CIRCLE_STYLES,
   flash(v = 1) { getStage()?.flash(v); },
   shake(px = 12) { getStage()?.shake(px); },
-  wave(at, strength = 1) { const S = getStage(), p = point(at); S?.wave(p[0], p[1], strength); },
+  wave(at, strength = 1) { const S = getStage(), p = point(at); S?.here(() => S.wave(p[0], p[1], strength)); },
   /**
    * shakePage: also shake document.body (off by default).
    * juice: 0..1 scales flashes, shake and shockwaves; density: 0..1 scales particle counts;
    * exposure scales the brightness of everything.
+   * anchor: 'page' (default) keeps effects where they were cast as the page scrolls; 'screen' pins them to the viewport.
    * Lower both when many effects play at once.
    */
-  configure({ shakePage, juice, density, exposure } = {}) {
+  configure({ shakePage, juice, density, exposure, anchor } = {}) {
     const S = getStage();
     if (!S) return;
     if (shakePage != null) S.config.shakePage = !!shakePage;
     if (juice != null) S.config.juice = Math.max(0, +juice);
     if (density != null) S.config.density = Math.max(0, +density);
     if (exposure != null) S.config.exposure = Math.max(0, +exposure);
+    if (anchor === 'page' || anchor === 'screen') S.config.anchor = anchor;
   },
   palette,
 };

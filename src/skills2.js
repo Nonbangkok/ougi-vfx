@@ -3,7 +3,7 @@
 
 import { KIND } from './batch.js';
 import { rand, pick, clamp, lerp, easeIn, easeOut, easeIO, planePoint } from './math.js';
-import { ring, shell, glowFlash, burst, bolt } from './prims.js';
+import { ring, shell, glowFlash, burst, bolt, focusLines } from './prims.js';
 import { MagicCircle, glyphTextures } from './circle.js';
 import { sprite } from './sprites.js';
 
@@ -21,6 +21,7 @@ export function boom(S, at, o, k = 1, i = 0) {
   const { pal, u } = o;
   S.wave(at[0], at[1], .8 * k, .8); S.flash(.8 * k); S.ca(.02 * k); S.shake(11 * k);
   if (k >= 1.4) S.rays(at[0], at[1], .25 * k, .5 + .3 * k);
+  if (k >= 2 && !S.reduced) focusLines(S, at, pal.hi, 3.2 * u * k, .28);
   shell(S, at, pal.main, .2 * u, 2 * u * k, .5, { rim: 2, core: .5, I: 1.1 });
   ring(S, at, pal.hi, 2.6 * u * k, .5, { tilt: FLOOR });
   glowFlash(S, at, 2.2 * u * k, pal.main, 1, .6);

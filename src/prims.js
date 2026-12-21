@@ -86,3 +86,15 @@ export function pillar(S, g, r, h, col, { dur = 1.6, rate = 6, I = .6, tilt = 1.
     }
   }, end);
 }
+
+// Manga focus lines rushing into a point for a moment.
+export function focusLines(S, c, col, R, dur = .3) {
+  const lines = Array.from({ length: 40 }, () => ({ a: rand(0, Math.PI * 2), r: rand(.45, .8), w: rand(.5, 2) }));
+  S.add(dur, k => {
+    const f = 1 - k;
+    for (const L of lines) {
+      const ca = Math.cos(L.a), sa = Math.sin(L.a), r0 = R * 1.4, r1 = R * (L.r - k * .2);
+      S.batch.strip([[c[0] + ca * r0, c[1] + sa * r0, 0], [c[0] + ca * r1, c[1] + sa * r1, 0]], L.w * 2, col, .6 * f, [1, 1, 1, 0], KIND.ENERGY, 'end');
+    }
+  });
+}

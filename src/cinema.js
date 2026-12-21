@@ -72,13 +72,13 @@ export function cutin(S, { title = '', sub = '', pal, hold = 2.4 } = {}) {
   if (!still && S) {
     const B = S.batch, W = innerWidth, H = innerHeight, c = [W / 2, H / 2], R = Math.hypot(W, H) * .6;
     const lines = Array.from({ length: 70 }, () => ({ a: rand(0, Math.PI * 2), r: rand(.35, .7), l: rand(.12, .35), w: rand(.6, 2.4), sp: rand(1.4, 2.6) }));
-    S.add(LEAD + .1, k => {
+    S.live(() => S.add(LEAD + .1, k => {
       const f = k < .15 ? k / .15 : k > .85 ? (1 - k) / .15 : 1;
       for (const L of lines) {
         const r0 = R * (L.r + (1 - ((k * L.sp + L.a) % 1)) * .5), r1 = r0 - R * L.l, ca = Math.cos(L.a), sa = Math.sin(L.a);
         B.strip([[c[0] + ca * r0, c[1] + sa * r0, 0], [c[0] + ca * r1, c[1] + sa * r1, 0]], L.w, pal.hi, .7 * f, [1, 1, 1, 0], KIND.ENERGY, 'end');
       }
-    });
+    }));
     S.after(LEAD - .05, () => { S.flash(.9); S.shake(14); });
   }
 

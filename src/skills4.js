@@ -15,7 +15,7 @@ const RAINBOW = [[2.8, .4, .35], [2.8, 1.2, .3], [2.6, 2.3, .4], [.5, 2.6, .8], 
 const fade = (t, T, out = .4) => t > T - out ? Math.max(0, (T - t) / out) : 1;
 
 // A small blade of light from base to tip.
-function blade(B, base, tip, w, pal, a) {
+export function blade(B, base, tip, w, pal, a) {
   const dx = tip[0] - base[0], dy = tip[1] - base[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
   const guard = lerp3(base, tip, .22), hilt = lerp3(base, tip, -.12);
   B.strip([guard, tip], w * 2.2, pal.deep, .4 * a, [3, 0, 3, 0], KIND.ENERGY, 'end');

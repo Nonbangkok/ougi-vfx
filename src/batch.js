@@ -29,6 +29,8 @@ export class Batch {
     gl.bindVertexArray(null);
   }
 
+  // ox, oy: the page offset added to every vertex (see Stage.setDraw).
+  ox = 0; oy = 0;
   reset() { this.n = 0; this.segs.length = 0; }
 
   seg(tex, count) {
@@ -39,7 +41,7 @@ export class Batch {
 
   push(x, y, z, u, v, col, a, prm, kind) {
     const d = this.data, o = this.n++ * STRIDE;
-    d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = u; d[o + 4] = v;
+    d[o] = x + this.ox; d[o + 1] = y + this.oy; d[o + 2] = z; d[o + 3] = u; d[o + 4] = v;
     d[o + 5] = col[0]; d[o + 6] = col[1]; d[o + 7] = col[2]; d[o + 8] = a;
     d[o + 9] = prm[0] || 0; d[o + 10] = prm[1] || 0; d[o + 11] = prm[2] || 0; d[o + 12] = prm[3] || 0;
     d[o + 13] = kind;
@@ -73,6 +75,8 @@ export class Batch {
   // A ribbon along a polyline, `width` px wide. uv.x runs 0..1 along it, uv.y 0..1 across.
   // taper: 'mid' (thin at both ends), 'end' (thins to a point at the last point) or 'start'.
   strip(pts, width, col, a, prm, kind, taper) {
+    // A straight two-point ribbon gets inner points so a taper has somewhere to swell.
+    if (pts.length === 2 && taper) { const [p, q] = pts; pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]); } }
     const n = pts.length;
     if (n < 2 || a <= 0 || this.n + (n - 1) * 6 > this.max) return;
     const L = [0];
